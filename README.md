@@ -82,6 +82,7 @@ node db/lib.test.mjs                       # حساب الأوقات والأر�
 node checks/visitor.cjs opening            # أو whole أو language أو thumb أو booking أو ways أو changed أو back أو pull أو leave أو whatsapp أو course أو marking أو hurry أو twice أو keyboard
 node checks/widths.cjs 360 390 720 1280    # ماكو شي طالع برا الشاشة
 node checks/reach.cjs 390                  # كل زر ينكدر ينضغط
+node checks/scroll.cjs                     # السكرول ما يرسم 3D، والموجة بس من تنضغط الصفحة وهي واقفة
 node checks/no-3d.cjs                      # جهاز ما يدعم ثلاثي الأبعاد
 node checks/slow.cjs 1280 720              # جهاز بطيء: ينتقل للصور الثابتة لوحده
 node checks/desktop.cjs 1280 720 ar        # حاسبة بشريط تمرير ظاهر

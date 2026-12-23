@@ -15,10 +15,11 @@ const free = e => { e.classList.remove('down'); ['--tx', '--ty', '--ts'].forEach
 
 export function touch() {
   if (calm) return;
-  let held = null, over = null;
+  let held = null, over = null, soon = 0;
   const tap = t => { const e = t && t.closest && t.closest('.tap'); return e && !e.disabled ? e : null; };
-  addEventListener('pointerdown', e => { const b = tap(e.target); if (!b) return; held = b; b.classList.add('down'); tip(b, e.clientX, e.clientY, 6, .982); }, { passive: true });
-  ['pointerup', 'pointercancel', 'blur', 'dragend'].forEach(k => addEventListener(k, () => { if (held) { free(held); held = null; } }));
+  addEventListener('pointerdown', e => { const b = tap(e.target); if (!b) return; const { clientX: x, clientY: y } = e, go = () => { held = b; b.classList.add('down'); tip(b, x, y, 6, .982); }; clearTimeout(soon); if (e.pointerType === 'touch') soon = setTimeout(go, 90); else go(); }, { passive: true }); // a finger that only scrolls presses nothing
+  addEventListener('scroll', () => clearTimeout(soon), { passive: true, capture: true });
+  ['pointerup', 'pointercancel', 'blur', 'dragend'].forEach(k => addEventListener(k, () => { clearTimeout(soon); if (held) { free(held); held = null; } }));
   if (!fine) return;
   // with a mouse things already lean a little before they are pressed
   addEventListener('pointermove', e => {

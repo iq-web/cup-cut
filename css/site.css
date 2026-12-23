@@ -18,8 +18,10 @@ section > h2::after { content: ""; flex: 1; height: 1px; background: linear-grad
 .sub { margin-top: -14px; font-size: 14.5px; color: var(--mist); text-shadow: 0 1px 8px var(--ink) }
 
 /* ---------- behind the page ---------- */
-#room { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: calc(100 * var(--lvh)); pointer-events: none; opacity: 0 }
-.live #room { opacity: 1; transition: opacity .35s }
+/* #wall: the bare wall, painted once, stands still. #room: the first screen in 3D, carried along by the page, so scrolling draws nothing (js/scene.js) */
+#wall, #room { position: fixed; z-index: -2; top: 0; left: 0; width: 100%; height: max(100 * var(--lvh), var(--tall, 0px)); pointer-events: none; opacity: 0 }
+#room { position: absolute; z-index: -1; -webkit-mask: linear-gradient(#000 max(76%, var(--cut, 0px)), #0000 99%); mask: linear-gradient(#000 max(76%, var(--cut, 0px)), #0000 99%) } #room.front { position: fixed; -webkit-mask: none; mask: none }
+.live :is(#wall, #room) { opacity: 1; transition: opacity .35s }
 #page { overflow-x: clip; transition: transform .55s var(--out) }
 .locked { overflow: hidden } .locked #page { transform: scale(.94) }
 /* without 3D: the same wall painted once, and a sharp still picture of the mirror. --mx: the middle of the mirror, so the rods meet */
@@ -46,15 +48,15 @@ section > h2::after { content: ""; flex: 1; height: 1px; background: linear-grad
 /* ---------- glass and steel: a thin bright edge on top, one soft shadow under it ---------- */
 .pane, .svc { position: relative; isolation: isolate; border-radius: var(--rc) }
 :is(.pane, .svc)::before { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(168deg, #ffffffb3, #ffffff40 24%, #ffffff1a 60%, #ffffff38); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none }
-.steel, .svc { color: var(--white); background: var(--smoke); box-shadow: 0 24px 32px -18px var(--ink) }
-.pane.silver { color: var(--ink); background: repeating-linear-gradient(180deg, #0b0b0b0a 0 1px, #fff0 1px 3px), linear-gradient(168deg, #fff, #e4e4e4 26%, #d9d9d9 60%, #c6c6c6); box-shadow: 0 24px 32px -18px var(--ink) }
+.steel, .svc { color: var(--white); background: var(--smoke); box-shadow: 0 0 44px #ffffff1c, 0 24px 32px -18px var(--ink) }
+.pane.silver { color: var(--ink); background: repeating-linear-gradient(180deg, #0b0b0b0a 0 1px, #fff0 1px 3px), linear-gradient(168deg, #fff, #e4e4e4 26%, #d9d9d9 60%, #c6c6c6); box-shadow: 0 0 44px #ffffff1c, 0 24px 32px -18px var(--ink) }
 .pane { padding: 20px 18px }
 /* it slides up into place as it comes into sight: one calm movement */
 .low { transform: translateY(30px); opacity: .35 } .low.up { transform: none; opacity: 1; transition: transform .9s var(--out), opacity .6s }
 
 /* ---------- the head: bare on the first screen, then a slim band with the small logo ---------- */
 #bar { position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: 8px; height: var(--head); padding: env(safe-area-inset-top) var(--gap) 0 }
-#bar::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #0b0b0bee; box-shadow: inset 0 -1px 0 #ffffff24; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); opacity: 0; transition: opacity .35s }
+#bar::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #0b0b0bf5; box-shadow: inset 0 -1px 0 #ffffff24; opacity: 0; transition: opacity .35s }
 .past #bar::before { opacity: 1 }
 .mark { display: flex; align-items: center; min-height: 44px; margin-inline-end: auto; opacity: 0; visibility: hidden; translate: 0 6px; transition: opacity .35s, translate .5s var(--out), visibility 0s .35s } .mark img { width: 92px; height: 19px; filter: invert(1) }
 .past .mark { opacity: 1; visibility: visible; translate: none; transition-delay: 0s }
@@ -94,7 +96,7 @@ h1 { font-size: clamp(25px, 7vw, 31px); background: linear-gradient(178deg, #fff
   transform: perspective(1000px) translate3d(calc(var(--k) * var(--pull)), 0, calc(var(--a) * var(--deep))) rotateY(calc((var(--k) * var(--turn) + var(--tx, 0)) * 1deg)) rotateX(calc(var(--ty, 0) * -1deg)) scale(var(--ts, 1)); transition: --tx .5s var(--out), --ty .5s var(--out), --ts .5s var(--out) }
 .barber.down { transition-duration: .1s }
 /* the edge of the plate: seen when it turns */
-.barber::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(#d9d9d9, #6b6b6b 30%, #333); transform: translateZ(-5px); box-shadow: 0 26px 30px -16px var(--ink) }
+.barber::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(#d9d9d9, #6b6b6b 30%, #333); transform: translateZ(-5px); box-shadow: 0 0 44px #ffffff1c, 0 26px 30px -16px var(--ink) }
 .barber .plate::before { content: ""; position: absolute; z-index: 4; inset: 0; background: var(--ink); opacity: calc(min(1, var(--a)) * .5); pointer-events: none }
 .barber[disabled] { cursor: default } .barber[disabled] img { opacity: .4 }
 [dir=ltr] .barber .tool:is([src$="shears.webp"], [src$="brush.webp"]) { scale: -1 1 } /* the two without letters on them: turned round, they stay clear of the name */
@@ -140,7 +142,7 @@ footer { display: grid; justify-items: center; gap: 12px; padding-block: 44px ca
 .nojs { position: relative; padding: 40px 20px; background: var(--iron) }
 
 /* ---------- the bar under the thumb: every part of the page, and the one bright button in the middle ---------- */
-#dock { position: fixed; z-index: 19; inset: auto 0 0; display: flex; align-items: center; gap: 2px; height: var(--foot); padding: 0 6px env(safe-area-inset-bottom); background: #0b0b0be6; box-shadow: inset 0 1px 0 #ffffff29, 0 -20px 30px -12px #0b0b0b8c; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); transition: translate .5s var(--out) }
+#dock { position: fixed; z-index: 19; inset: auto 0 0; display: flex; align-items: center; gap: 2px; height: var(--foot); padding: 0 6px env(safe-area-inset-bottom); background: #0b0b0bf5; box-shadow: inset 0 1px 0 #ffffff29, 0 -20px 30px -12px #0b0b0b8c; transition: translate .5s var(--out) }
 .locked #dock { translate: 0 100% }
 #dock a { position: relative; flex: 1; display: grid; justify-items: center; align-content: center; gap: 2px; height: 100%; min-height: 50px; color: var(--mist); font-weight: 600; font-size: 13px; line-height: 1.5; text-decoration: none; white-space: nowrap; transition: color .25s } #dock a .i { width: 22px; height: 22px }
 #dock a::before { content: ""; position: absolute; top: 0; left: 50%; width: 26px; height: 2px; margin-left: -13px; background: var(--white); transform: scaleX(0); transition: transform .35s var(--out) } #dock [aria-current] { color: var(--white) } #dock [aria-current]::before { transform: none }

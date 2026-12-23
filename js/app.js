@@ -24,10 +24,8 @@ const app = {
     root.classList.toggle('locked', on);
     clearTimeout(app.later);
     if (!room) return;
-    // the salon follows while the page moves back or forth, then rests while it is covered
+    // the salon rests while it is covered
     if (!on) room.pause(false);
-    const end = performance.now() + 620, follow = () => { if (!room) return; room.stir(); if (performance.now() < end) requestAnimationFrame(follow); };
-    follow();
     if (on) app.later = setTimeout(() => { if (room) room.pause(true); }, innerWidth < 700 ? 700 : 1900); // beside the window of a computer the wall is still in sight
   },
   ripple(x, y, p) { if (room) room.ripple(x, y, p); }
@@ -39,7 +37,7 @@ const deep = new Set(), eyes = calm ? null : new IntersectionObserver(es => { es
 let drifting = 0;
 function depths() { if (!eyes) return; eyes.disconnect(); deep.clear(); $$('[data-deep]').forEach(e => eyes.observe(e)); }
 function drift() { if (!drifting && deep.size) drifting = requestAnimationFrame(() => { drifting = 0; deep.forEach(e => { const b = e.getBoundingClientRect(); e.style.setProperty('--p', Math.max(-1, Math.min(1, (b.top + b.height / 2) / innerHeight * 2 - 1)).toFixed(3)); }); }); }
-if (eyes) addEventListener('scroll', drift, { passive: true });
+if (eyes && matchMedia('(pointer: fine)').matches) addEventListener('scroll', drift, { passive: true });
 
 /* ---------- content ---------- */
 const offers = b => (b.offers || []).map(o => ({ s: app.c.services.find(x => x.id === o.s), p: o.p })).filter(o => o.s && o.s.on !== false);
@@ -62,13 +60,13 @@ function render() {
   $('#services').hidden = !list.length;
   $('#sList').innerHTML = list.map((s, i) => {
     const who = team.filter(b => L.priceOf(b, s.id) != null), ps = who.map(b => L.priceOf(b, s.id)), low = Math.min(...ps), price = Math.max(...ps) > low ? t('from', { p: short(low) }) : short(low);
-    return `<li data-rise><button type="button" class="svc tap" data-halo=".3" data-book data-svc="${esc(s.id)}"><span class="n"><b>${esc(tx(s.name))}</b><small>${esc(who.length > 1 ? t('svc.many', { n: who.length }) : t('svc.with', { n: tx(who[0].name) }))}</small><em>${esc(price)}${icon('back', 'way')}</em></span><span class="pic" data-deep><img src="${L.toolFor(s.id, i)}" alt="" width="900" height="1200" loading="lazy" draggable="false"></span></button></li>`;
+    return `<li data-rise><button type="button" class="svc tap" data-book data-svc="${esc(s.id)}"><span class="n"><b>${esc(tx(s.name))}</b><small>${esc(who.length > 1 ? t('svc.many', { n: who.length }) : t('svc.with', { n: tx(who[0].name) }))}</small><em>${esc(price)}${icon('back', 'way')}</em></span><span class="pic" data-deep><img src="${L.toolFor(s.id, i)}" alt="" width="900" height="1200" loading="lazy" draggable="false"></span></button></li>`;
   }).join('');
 
   // barbers: the whole card is one button
   $('#cards').innerHTML = team.map(b => {
     const off = away(b), of = offers(b), name = tx(b.name);
-    return `<li><button type="button" class="barber tap" data-halo=".42" data-book="${esc(b.id)}" ${off ? 'disabled' : ''} aria-label="${esc(t('book.with', { n: name }) + and + (off ? t('team.off') : of.map(o => tx(o.s.name) + ' ' + short(o.p)).join(and)))}"><span class="plate">${portrait(b)}<span class="shine"></span><span class="n"><b>${esc(name)}</b>${off ? `<small>${esc(t('team.off'))}</small>` : of.map(o => `<small><span>${esc(tx(o.s.name))}</span><em>${esc(short(o.p))}</em></small>`).join('') + `<span class="b silver">${esc(t('book.short'))}</span>`}</span></span></button></li>`;
+    return `<li><button type="button" class="barber tap" data-book="${esc(b.id)}" ${off ? 'disabled' : ''} aria-label="${esc(t('book.with', { n: name }) + and + (off ? t('team.off') : of.map(o => tx(o.s.name) + ' ' + short(o.p)).join(and)))}"><span class="plate">${portrait(b)}<span class="shine"></span><span class="n"><b>${esc(name)}</b>${off ? `<small>${esc(t('team.off'))}</small>` : of.map(o => `<small><span>${esc(tx(o.s.name))}</span><em>${esc(short(o.p))}</em></small>`).join('') + `<span class="b silver">${esc(t('book.short'))}</span>`}</span></span></button></li>`;
   }).join('');
   $('#dots').innerHTML = team.map(() => '<i></i>').join('');
   $('#cards').style.setProperty('--n', team.length);
@@ -101,7 +99,6 @@ function render() {
   $('#fSocial').innerHTML = links.map(([key, n, u]) => `<li><a class="key tap" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}">${icon(key)}</a></li>`).join('');
   $('#demo').hidden = !CONFIG.demo;
   turn(); rise($('#page')); depths();
-  if (room) room.find();
 }
 
 /** What search engines read about the salon, kept in step with the panel. */
@@ -119,13 +116,11 @@ function turn() {
   const r = row.getBoundingClientRect(), mid = r.left + r.width / 2, dots = $('#dots').children;
   let best = 0, near = 9;
   [...row.children].forEach((li, i) => {
-    const b = li.getBoundingClientRect(), q = b.width ? (b.left + b.width / 2 - mid) / b.width : 0, k = Math.abs(q) < .015 ? 0 : q, a = Math.abs(k), e = li.firstElementChild;
+    const b = li.getBoundingClientRect(), q = b.width ? (b.left + b.width / 2 - mid) / b.width : 0, k = Math.abs(q) < .015 ? 0 : q, a = Math.abs(k);
     li.style.setProperty('--k', Math.max(-2.5, Math.min(2.5, k)).toFixed(3)); li.style.setProperty('--a', Math.min(2.5, a).toFixed(3)); li.style.zIndex = 9 - Math.round(a * 2);
-    e.style.setProperty('--glow', (wide.matches ? .8 : Math.max(0, 1 - a * .9)).toFixed(2));
     if (a < near) { near = a; best = i; }
   });
   [...dots].forEach((d, i) => d.classList.toggle('on', i === best));
-  if (room) room.stir();
 }
 const later = () => { if (!turning) turning = requestAnimationFrame(turn); };
 row.addEventListener('scroll', later, { passive: true });
@@ -199,7 +194,7 @@ function to(a, e) {
   new IntersectionObserver(es => { end = es.at(-1).isIntersecting && es.at(-1).intersectionRatio > .96; mark(); }, { threshold: [0, .97] }).observe($('footer')); // the last part never reaches the middle of a tall screen
   ['services', 'team', 'course', 'visit'].forEach(id => o.observe(document.getElementById(id)));
   // the small logo comes into the bar when the large one has left the screen
-  new IntersectionObserver(es => root.classList.toggle('past', !es.at(-1).isIntersecting), { rootMargin: '-64px 0px 0px 0px' }).observe($('#slot'));
+  new IntersectionObserver(es => root.classList.toggle('past', !es.at(-1).isIntersecting), { rootMargin: '-64px 0px 0px 0px', threshold: wide.matches ? 1 : 0 }).observe($(wide.matches ? '#say' : '#slot')); // on a computer the bar closes before the words reach the logo in it
 }
 
 /* ---------- the logo at the end of the page, where the C still bites ---------- */
@@ -233,7 +228,7 @@ const flat = () => { const cut = root.classList.contains('opening') && !root.cla
     const play = root.classList.contains('opening') && window.ccLate !== 0 && scrollY < 4;
     clearTimeout(window.ccLate);
     if (!play) over();
-    room = scene({ canvas: $('#room'), slot: $('#slot'), say: $('#say'), play, on: { site: () => root.classList.add('go'), done: () => setTimeout(over, play ? 700 : 0), lost: flat } });
+    room = scene({ canvas: $('#room'), wall: $('#wall'), slot: $('#slot'), say: $('#say'), play, on: { site: () => root.classList.add('go'), done: () => setTimeout(over, play ? 700 : 0), lost: flat } });
     root.classList.add('live');
     if (play) ['wheel', 'touchmove', 'keydown'].forEach(k => addEventListener(k, skip, { passive: true }));
   } catch (e) { console.warn('no 3D:', e.message); flat(); }

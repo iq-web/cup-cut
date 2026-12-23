@@ -37,6 +37,7 @@
 </head>
 <body>
 <a class="jump" href="#services" data-t="to.main">روح للمحتوى</a>
+<canvas id="wall" aria-hidden="true"></canvas>
 <canvas id="room" aria-hidden="true"></canvas>
 <div id="boot" aria-hidden="true"><i></i></div>
 <button id="skip" type="button" data-t="skip">تخطّي</button>
@@ -92,7 +93,7 @@
 </section>
 
 <section id="visit">
-  <div class="pane silver" data-halo=".4" data-rise>
+  <div class="pane silver" data-rise>
     <div class="when">
       <div class="clock" id="clock" role="img" aria-label=""><i class="h"></i><i class="m"></i><i class="s"></i></div>
       <div>
@@ -105,7 +106,7 @@
     <p id="vWhere" hidden></p>
     <div class="cta" id="vLinks"></div>
   </div>
-  <details class="pane steel" data-halo=".3" data-rise>
+  <details class="pane steel" data-rise>
     <summary><i data-i="tel"></i><span data-t="foot.team">أرقام الحلاقين</span><i data-i="down" class="caret"></i></summary>
     <ul id="fTeam"></ul>
   </details>

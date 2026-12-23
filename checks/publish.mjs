@@ -32,5 +32,5 @@ if (DOMAIN) {
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${LINK}</loc></url>\n</urlset>\n`);
 } else for (const f of ['robots.txt', 'sitemap.xml']) rmSync(join(out, f), { force: true });
 writeFileSync(join(out, 'index.html'), page);
-writeFileSync(join(out, 'admin/index.html'), secure(read('admin.html'), STRICT).replace('href="index.html"', 'href="../"'));
+writeFileSync(join(out, 'admin/index.html'), secure(read('admin.html'), STRICT).replace('href="index.html"', 'href="../index.html"'));
 console.log('written', out, 'for', LINK);

@@ -62,13 +62,7 @@ Supabase، نفس مشروع PRO CUT، بجداول منفصلة تبدي بـ `
    insert into public.cc_admins (user_id) select id from auth.users where email = 'ايميل المدير';
    ```
 
-2. الدومين: ينضاف داخل `<head>` بملف `site/index.html` حتى تطلع الصورة لما ينرسل الرابط:
-
-   ```html
-   <link rel="canonical" href="https://الدومين/">
-   <meta property="og:url" content="https://الدومين/">
-   <meta property="og:image" content="https://الدومين/img/share.jpg">
-   ```
+2. الدومين: `cupcut.org`، مربوط بالموقع. العنوان مكتوب بملف `CNAME` بمستودع GitHub (لا ينمسح)، و`checks/publish.mjs` يقراه ويحطه بصورة ووصف الرابط. عند شركة الدومين سجلين: ALIAS للاسم نفسه وCNAME لـ `www`، وثنينهم على `iq-web.github.io`.
 
 3. من اللوحة: رابط الخرائط، العنوان، السوشيال، أيام العطلة، صور الحلاقين والشغل.
 4. حجز حقيقي من موبايل حقيقي، وبعدها يتأكد وينمسح من اللوحة.

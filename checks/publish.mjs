@@ -14,5 +14,5 @@ for (const f of readdirSync(SITE)) if (!f.endsWith('.html')) cpSync(join(SITE, f
 for (const f of PANEL) cpSync(join(SITE, f), join(out, 'admin', f), { recursive: true });
 for (const f of ['js/preview.js', 'admin/js/preview.js']) rmSync(join(out, f), { force: true }); // belonged to the trial copy
 writeFileSync(join(out, 'index.html'), read('index.html').replace('</title>', `</title>\n<meta property="og:image" content="${LINK}img/share.jpg">\n<meta property="og:url" content="${LINK}">\n<meta name="robots" content="noindex">`));
-writeFileSync(join(out, 'admin/index.html'), read('admin.html'));
+writeFileSync(join(out, 'admin/index.html'), read('admin.html').replace('href="index.html"', 'href="../"'));
 console.log('written', out);

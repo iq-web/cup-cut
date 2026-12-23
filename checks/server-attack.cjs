@@ -1,7 +1,7 @@
 // Someone who wants to do harm, against the real schema and the real API server on this machine. Never against the live one. node checks/server-attack.cjs flood|data|page
 const { boot, want } = require('./server.cjs'), https = require('https');
 const part = process.argv[2] || 'flood', BAD = `<img src=x onerror="window.hacked=1">`;
-(async () => { const R = await boot('attack_' + part, { flood: 8720, data: 8730, page: 8740 }[part]), port = { flood: 8720, data: 8730, page: 8740 }[part]; const { json, sql } = R;
+(async () => { const R = await boot('attack_' + part, { flood: 8720, data: 8730, page: 8790 }[part]), port = { flood: 8720, data: 8730, page: 8790 }[part]; const { json, sql } = R;
   const agent = new https.Agent({ keepAlive: true, maxSockets: 20, rejectUnauthorized: false });
   const ask = (path, { method = 'POST', body, ip = '9.9.9.9', token, raw } = {}) => new Promise(ok => { const q = https.request({ host: 'localhost', port, path, method, agent, headers: { apikey: 'x', 'content-type': 'application/json', 'cf-connecting-ip': ip, ...(token ? { authorization: 'Bearer ' + token } : {}), prefer: 'return=representation' } }, r => { let t = ''; r.on('data', d => { t += d; }); r.on('end', () => { let j = t; try { j = JSON.parse(t); } catch (e) { /* not JSON */ } ok({ status: r.statusCode, body: j, msg: j && j.message }); }); }); q.end(raw ?? (body === undefined ? undefined : JSON.stringify(body))); });
   let n = 0; const id = () => 'CC-A' + (++n).toString(36).toUpperCase().padStart(5, '0').replace(/[^A-Z0-9]/g, '0'), tel = i => '0770' + String(1000000 + i), day = i => new Date(Date.now() + 3 * 36e5 + i * 864e5).toISOString().slice(0, 10);

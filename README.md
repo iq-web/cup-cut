@@ -91,7 +91,7 @@ node checks/panel-demo.cjs                 # اللوحة بوضع المعاي�
 node checks/photos.cjs                     # صور الحلاقين: اللي ينشاف بالبطاقة هو اللي ينحفظ
 node checks/panel-widths.cjs 360 720 1280
 node checks/server-visitor.cjs             # حجز حقيقي على سيرفر محلي
-node checks/server-panel1.cjs              # وكذلك panel2 a، panel2 b، panel3. الأول يشتغل قبل الخامسة عصرًا بتوقيت بغداد
+node checks/server-panel1.cjs              # وكذلك panel2 a، panel2 b، panel3. الأول يشتغل قبل الثامنة مساءً بتوقيت بغداد
 node checks/server-attack.cjs flood      # محاولات تخريب على السيرفر المحلي. وكذلك data و page
 node checks/server-first-admin.cjs           # رابط أول مدير: يشتغل مرة وحدة
 ```

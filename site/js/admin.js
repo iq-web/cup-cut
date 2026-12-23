@@ -49,12 +49,16 @@ addEventListener('storage', e => { if (e.key !== KEY || CONFIG.demo) return; con
 /** The one-time link that makes the admin's account: panel address + #new=<token> */
 const invite = () => (CONFIG.demo ? '' : (location.hash.match(/^#new=([\w-]{40,64})$/) || [])[1] || '');
 /** The same form signs in or makes the account. While making it the password can be read, so a slip of the finger is seen. */
+const shown = on => { $('#gPass').type = on ? 'text' : 'password'; $('#gEye').setAttribute('aria-pressed', String(on)); };
+$('#gEye').addEventListener('click', () => shown($('#gPass').type === 'password'));
 function guise() {
   const n = !!invite();
-  $('#gTitle').textContent = n ? 'سوّي حساب المدير' : 'لوحة الإدارة'; $('#gNew').hidden = !n;
-  $('#gPass').type = n ? 'text' : 'password'; $('#gPass').autocomplete = n ? 'new-password' : 'current-password'; ['autocapitalize', 'autocorrect'].forEach(k => $('#gPass').setAttribute(k, 'off')); $('#gPass').spellcheck = false;
+  $('#gTitle').textContent = n ? 'سوّي حساب المدير' : 'لوحة الإدارة'; $('#gSub').textContent = n ? 'اكتب إيميلك وكلمة مرور من عندك، 8 حروف أو أكثر، واحفظها.' : 'حجوزات الصالون وطلبات الدورة';
+  $('#gPass').autocomplete = n ? 'new-password' : 'current-password'; shown(n);
   $('#gGo span').textContent = n ? 'سوّي الحساب وادخل' : 'دخول';
 }
+/** What is wrong, under the fields; the form shakes its head once. */
+const wrong = text => { $('#gErr').textContent = text; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('#sign').animate([0, 9, -7, 5, -3, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 420 }); };
 addEventListener('hashchange', () => { if (!ses) guise(); });
 const WHY = { bad_link: 'هذا الرابط مستعمل أو خلص وقته. إذا عندك حساب، افتح اللوحة وادخل بي.', bad_email: 'الإيميل مو مكتوب صح.', short_password: 'كلمة المرور لازم 8 حروف أو أكثر.', weak_password: 'الكلمة سهلة. اختار كلمة أقوى.', email_used: 'هذا الإيميل عنده حساب من قبل. اكتب كلمة مروره نفسها، أو استعمل إيميل ثاني.' };
 function gate(msg) {
@@ -71,18 +75,18 @@ $('#sign').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target.elements, btn = $('#gGo'), email = f.email.value.trim(), password = f.password.value;
   if (btn.classList.contains('busy')) return;
-  if (!email || !password) { $('#gErr').textContent = 'اكتب الإيميل وكلمة المرور.'; (email ? f.password : f.email).focus(); return; }
+  if (!email || !password) { wrong('اكتب الإيميل وكلمة المرور.'); (email ? f.password : f.email).focus(); return; }
   const link = invite();
-  if (link && password.length < 8) { $('#gErr').textContent = WHY.short_password; f.password.focus(); return; }
+  if (link && password.length < 8) { wrong(WHY.short_password); f.password.focus(); return; }
   btn.classList.add('busy'); btn.firstElementChild.textContent = 'لحظة…'; $('#gErr').textContent = '';
   if (link) {
     try {
       await call('/functions/v1/cc-first-admin', { method: 'POST', body: { token: link, email, password }, wait: 25000 });
-      history.replaceState(null, '', location.pathname + location.search); f.password.type = 'password'; // the link has done its work
-    } catch (x) { $('#gErr').textContent = WHY[x.message] || 'ما كدرنا نسوي الحساب. تأكد من الإنترنت وجرّب مرة ثانية.'; btn.classList.remove('busy'); guise(); return; }
+      history.replaceState(null, '', location.pathname + location.search); shown(false); // the link has done its work
+    } catch (x) { wrong(WHY[x.message] || 'ما كدرنا نسوي الحساب. تأكد من الإنترنت وجرّب مرة ثانية.'); btn.classList.remove('busy'); guise(); return; }
   }
   try { keep(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })); await enter(); }
-  catch (x) { $('#gErr').textContent = x.server ? (x.status === 429 ? 'محاولات كثيرة. انتظر دقيقة وجرّب.' : 'الإيميل أو كلمة المرور غلط.') : 'ما كدرنا نتصل. تأكد من الإنترنت وجرّب مرة ثانية.'; }
+  catch (x) { wrong(x.server ? (x.status === 429 ? 'محاولات كثيرة. انتظر دقيقة وجرّب.' : 'الإيميل أو كلمة المرور غلط.') : 'ما كدرنا نتصل. تأكد من الإنترنت وجرّب مرة ثانية.'); }
   btn.classList.remove('busy'); guise();
 });
 async function leave() {

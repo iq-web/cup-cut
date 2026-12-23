@@ -14,7 +14,7 @@ const { boot, want } = require('./server.cjs');
     await p.fill('#gMail', 'boss@test.local'); await p.fill('#gPass', 'right-pass-1'); await p.press('#gPass', 'Enter'); await p.waitForSelector('#panel:not([hidden])'); want('the right account enters', await cls(p) === 'in' && !(await p.isVisible('#demo')));
     want('an empty day says so', (await text(p, '#list')).includes('ما اكو حجوزات'), await text(p, '#list'));
     // two customers book from the site
-    book('CC-AAAA1', 'مصطفى <img src=x onerror=alert(1)>', '07701112233', 'sajjad', today, 1020, { note: 'تدريج <b>خفيف</b>' }); book('CC-AAAA2', 'Dilan', '07501112233', 'muntadhar', today, 1080, { lang: 'ckb' });
+    book('CC-AAAA1', 'مصطفى <img src=x onerror=alert(1)>', '07701112233', 'sajjad', today, 1260, { note: 'تدريج <b>خفيف</b>' }); book('CC-AAAA2', 'Dilan', '07501112233', 'muntadhar', today, 1380, { lang: 'ckb' });
     await p.click('#again'); await p.waitForTimeout(500); want('new bookings are announced', (await toasts(p)).includes('حجوزات جديدة: 2'), await toasts(p));
     want('names are shown as plain text', (await p.$$('#list .bk')).length === 2 && (await text(p, '#list .bk')).includes('<img src=x') && !(await p.$('#list .bk .n img')));
     want('numbers of the day', (await text(p, '#sum')).replace(/\s+/g, ' ').includes('2') && (await p.$$eval('#sum dd', a => a.map(e => e.textContent).join())) === `2,2,40 ألف,${5 * (24 - Math.max(12, new Date(Date.now() + 3 * 36e5).getUTCHours())) - 2}`, await p.$$eval('#sum dd', a => a.map(e => e.textContent).join()));
@@ -24,11 +24,11 @@ const { boot, want } = require('./server.cjs');
     await p.click('[data-id="CC-AAAA1"]'); await p.waitForSelector('#sheet[open]'); want('details show everything', /0770 111 2233/.test(await text(p, '.slip')) && (await text(p, '.slip')).includes('سجاد'));
     want('and the customer\'s own note stands there', (await p.$eval('#eNote', e => e.value)) === 'تدريج <b>خفيف</b>'); await p.fill('#eNote', "يتأخر 'عشر' دقايق"); await p.click('#sheet [data-save]'); await p.waitForTimeout(400); want('note is saved', one("select note from cc_bookings where id='CC-AAAA1'").note === "يتأخر 'عشر' دقايق");
     await p.click('[data-st=cancelled]'); await p.waitForTimeout(400); want('cancel is saved', one("select status from cc_bookings where id='CC-AAAA1'").status === 'cancelled' && (await p.$eval('#sheet footer a', a => decodeURIComponent(a.href))).includes('نعتذر'));
-    book('CC-AAAA3', 'كرار', '07703334444', 'sajjad', today, 1020); await p.click('[data-st=confirmed]'); await p.waitForTimeout(400);
+    book('CC-AAAA3', 'كرار', '07703334444', 'sajjad', today, 1260); await p.click('[data-st=confirmed]'); await p.waitForTimeout(400);
     want('cannot bring back a booking whose hour was taken', one("select status from cc_bookings where id='CC-AAAA1'").status === 'cancelled' && (await toasts(p)).includes('محجوز لغيره') && (await p.getAttribute('[data-st=cancelled]', 'aria-pressed')) === 'true', await toasts(p));
     await p.goBack(); await p.waitForTimeout(250); want('the back button closes the window, not the panel', !(await p.$('#sheet[open]')) && await cls(p) === 'in');
     // a booking taken by phone
-    await p.click('.tools [data-add]'); await p.waitForTimeout(350); await p.click('#sheet footer .b'); want('asks for the hour first', (await text(p, '#sheet .err')).includes('اختار الساعة')); want('the taken hour cannot be chosen', await p.$eval('[data-h="1020"]', b => b.disabled));
+    await p.click('.tools [data-add]'); await p.waitForTimeout(350); await p.click('#sheet footer .b'); want('asks for the hour first', (await text(p, '#sheet .err')).includes('اختار الساعة')); want('the taken hour cannot be chosen', await p.$eval('[data-h="1260"]', b => b.disabled));
     await p.click('[data-w=ali-hussein]'); await p.click(`[data-d="${next}"]`); await p.click('[data-h="840"]'); await p.click('#sheet footer .b'); want('asks for the name', (await text(p, '#sheet .err')).includes('اسم الزبون'));
     await p.fill('#aName', '  ابو   علي '); await p.fill('#aPhone', '٠٧٧٠'); await p.click('#sheet footer .b'); want('a short number is refused', (await text(p, '#sheet .err')).includes('الرقم مو صحيح'));
     await p.fill('#aPhone', ''); await p.click('#sheet footer .b'); await p.waitForTimeout(700); let r = one(`select * from cc_bookings where barber='ali-hussein'`);

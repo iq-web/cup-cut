@@ -19,14 +19,15 @@
 <body class="wait">
 
 <section id="gate" hidden>
-  <div class="glass" aria-hidden="true"></div>
   <form id="sign" novalidate>
+    <div class="glass" role="img" aria-label="CUP CUT"></div>
     <h1 id="gTitle">لوحة الإدارة</h1>
-    <p class="note" id="gNew" hidden>اكتب إيميلك وكلمة مرور من عندك، 8 حروف أو أكثر، واحفظها.</p>
-    <label for="gMail"><span>الإيميل</span><input id="gMail" name="email" type="email" autocomplete="username" dir="ltr" inputmode="email" enterkeyhint="next"></label>
-    <label for="gPass"><span>كلمة المرور</span><input id="gPass" name="password" type="password" autocomplete="current-password" dir="ltr" enterkeyhint="go"></label>
+    <p id="gSub">حجوزات الصالون وطلبات الدورة</p>
+    <label for="gMail"><span>الإيميل</span><input id="gMail" name="email" type="email" autocomplete="username" dir="ltr" inputmode="email" enterkeyhint="next" placeholder="name@gmail.com" aria-describedby="gErr"></label>
+    <div class="f"><label for="gPass"><span>كلمة المرور</span></label><div class="pass"><input id="gPass" name="password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" dir="ltr" enterkeyhint="go" placeholder="••••••••" aria-describedby="gErr"><button type="button" class="tap" id="gEye" aria-label="بيّن كلمة المرور" aria-pressed="false"><i data-i="eye"></i><i data-i="hide"></i></button></div></div>
     <p class="err" id="gErr" role="alert"></p>
-    <button class="b silver tap" type="submit" id="gGo"><span>دخول</span></button>
+    <button class="b silver tap" type="submit" id="gGo"><span>دخول</span><i data-i="back"></i></button>
+    <a class="home" href="index.html">الرجوع للموقع</a>
   </form>
 </section>
 

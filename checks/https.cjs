@@ -1,11 +1,14 @@
-// The published folder on plain http: every page moves to https with its path, and on https nothing jumps. node checks/https.cjs <folder of the repository>
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), out = path.resolve(process.argv[2] || '.'), D = fs.readFileSync(path.join(out, 'CNAME'), 'utf8').trim();
+// The published folder on plain http: every page moves to https with its path, where https answers. Where it does not (a certificate that has not arrived there yet), the site stays and works, and the panel does not open at all. node checks/https.cjs <folder of the repository>
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), H = require('./serve.cjs'), out = path.resolve(process.argv[2] || '.'), D = fs.readFileSync(path.join(out, 'CNAME'), 'utf8').trim();
 const TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2' };
-(async () => { const b = await chromium.launch(); let bad = 0;
-  for (const p of ['/', '/?a=1#book', '/admin/']) { const c = await b.newContext(), g = await c.newPage(), log = [], seen = [];
-    g.on('console', m => /Content Security|Refused/i.test(m.text()) && log.push(m.text())); g.on('framenavigated', f => f === g.mainFrame() && seen.push(f.url()));
-    await c.route('**/*', r => { const u = new URL(r.request().url()); if (u.hostname !== D) return r.abort(); let f = path.join(out, decodeURIComponent(u.pathname)); if (f.endsWith(path.sep)) f = path.join(f, 'index.html'); return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: TYPE[path.extname(f).slice(1)] || 'text/plain' }) : r.fulfill({ status: 404 }); });
-    await g.goto(`http://${D}${p}`, { waitUntil: 'commit' }).catch(() => {}); await g.waitForURL(u => u.protocol === 'https:', { timeout: 8000 }).catch(() => {}); await g.waitForTimeout(1500);
-    const at = g.url(), jumps = seen.filter(u => u.startsWith('https:')).length, ok = at.startsWith(`https://${D}${p.split('#')[0]}`) && !log.length; if (!ok) bad++;
-    console.log(ok ? 'ok  ' : 'BAD ', `http://${D}${p} -> ${at}`, `(${jumps} on https)`, log.join(' | ')); await c.close(); }
-  await b.close(); console.log(bad ? bad + ' wrong' : 'all on https'); process.exit(bad ? 1 : 0); })();
+(async () => { const b = await chromium.launch({ args: H.GL }); let bad = 0;
+  const run = async (p, https) => { const c = await b.newContext({ viewport: { width: 390, height: 780 } }), g = await c.newPage(), log = [], seen = [], asked = [];
+    g.on('console', m => /Content Security|Refused/i.test(m.text()) && log.push(m.text())); g.on('pageerror', e => log.push(e.message)); g.on('request', r => r.isNavigationRequest() && asked.push(r.url())); g.on('framenavigated', f => f === g.mainFrame() && seen.push(f.url()));
+    await c.route('**/*', async r => { const u = new URL(r.request().url()); if (u.hostname !== D) return r.abort(); if (u.protocol === 'https:' && https === 'none') return r.abort('failed'); if (u.protocol === 'https:' && https === 'silent') { await new Promise(f => setTimeout(f, 9000)); return r.abort('failed').catch(() => {}); }
+      let f = path.join(out, decodeURIComponent(u.pathname)); if (f.endsWith(path.sep)) f = path.join(f, 'index.html'); return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: TYPE[path.extname(f).slice(1)] || 'text/plain' }) : r.fulfill({ status: 404 }); });
+    await g.goto(`http://${D}${p}`, { waitUntil: 'commit' }).catch(() => {}); if (https === 'yes') await g.waitForURL(u => u.protocol === 'https:', { timeout: 8000 }).catch(() => {}); await g.waitForTimeout(https === 'yes' ? 1500 : 5000);
+    const at = g.url(), jumps = seen.filter(u => u.startsWith('https:')).length, there = p.split('#')[0], shown = await g.evaluate(() => getComputedStyle(document.documentElement).visibility === 'visible' && [...document.querySelectorAll('h1')].some(h => h.textContent.trim() && h.getBoundingClientRect().height > 0)).catch(() => false);
+    const ok = p === '/admin/' && https !== 'yes' ? !shown && asked.some(u => u.startsWith('https:')) : !log.length && shown && (https === 'yes' ? at.startsWith(`https://${D}${there}`) && jumps === 1 : at.startsWith(`http://${D}${there}`) && !jumps); if (!ok) bad++;
+    console.log(ok ? 'ok  ' : 'BAD ', { yes: 'https answers:', none: 'no certificate:', silent: 'https is silent:' }[https], `http://${D}${p} -> ${at}`, shown ? '' : p === '/admin/' ? '(the panel stays shut)' : '(nothing to see)', log.join(' | ')); await c.close(); };
+  await Promise.all([['/', 'yes'], ['/?a=1#book', 'yes'], ['/admin/', 'yes'], ['/', 'none'], ['/admin/', 'none'], ['/', 'silent']].map(a => run(...a)));
+  await b.close(); console.log(bad ? bad + ' wrong' : 'https where it answers, and never a warning because of us'); process.exit(bad ? 1 : 0); })();

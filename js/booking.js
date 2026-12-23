@@ -99,7 +99,7 @@ export function booking(app) {
     },
     time: () => `<div class="part"><h3>${icon('day')}<span>${t('bk.day')}</span></h3><div class="days" role="group" aria-label="${t('bk.day')}">${days().map(x => `<button type="button" class="pick tap" data-day="${x.key}"><small>${esc(x.i === 0 ? t('bk.today') : x.i === 1 ? t('bk.tomorrow') : app.say.date(x.key))}</small><b>${esc(app.say.dayName(x.key))}</b></button>`).join('')}</div></div>
       <div class="part"><h3>${icon('time')}<span>${t('bk.hour')}</span></h3><p class="say" id="bkSay" role="status"></p>
-      <div class="hours" role="group" aria-label="${t('bk.hour')}">${L.slots(app.c.hours).map(m => { const h = app.say.slot(m); return `<button type="button" class="pick tap" data-at="${m}" aria-label="${esc(app.say.hour(m).full)}"><b>${h.n}</b> <small>${h.p}</small></button>`; }).join('')}</div></div>`,
+      <div class="hours" role="group" aria-label="${t('bk.hour')}">${L.slots(app.c.hours).map(m => { const h = app.say.slot(m); return `<button type="button" class="pick tap" data-at="${m}" aria-label="${esc(`${h.n} ${h.p} (${app.say.hour(m).full})`)}"><b>${h.n}</b> <small>${h.p}</small></button>`; }).join('')}</div></div>`,
     info: () => `<form id="bkForm" novalidate>${fields()}<label for="bkNote"><span>${t('bk.note')}</span><textarea id="bkNote" name="note" maxlength="300" rows="2" placeholder="${esc(t('bk.note.' + (['cut', 'skin'].includes(S.s) ? S.s : 'any')))}">${esc(S.note)}</textarea></label></form>`,
     rev: () => `<div class="must"><p>${icon('wa')}<b>${t('bk.wa.t')}</b></p>
         <ol>${[['press', 1], ['wa', 2], ['send', 3]].map(([i, n]) => `<li><span><b>${n}</b>${icon(i, i)}</span>${t('bk.wa.' + n)}</li>`).join('')}</ol><p>${icon('warn')}<span>${t('bk.wa.4')}</span></p></div>`
@@ -143,7 +143,9 @@ export function booking(app) {
     [...bars.children].forEach((b, i) => b.classList.toggle('on', i < list.length ? i <= n : S.view === 'rev')); bars.hidden = course;
     const goal = q('#bkGoal'); goal.hidden = S.view === 'rev'; goal.innerHTML = course ? `${icon('wa')}<span>${t('crs.must')}</span>` : t('bk.last'); goal.classList.toggle('solo', course);
     q('[data-act=back]').classList.toggle('gone', n < 1);
-    q('#bkSum').textContent = p == null ? '—' : app.say.money(p).full;
+    // the barbers do not all cost the same: until one is chosen the price is "from"
+    const all = !course && S.s && !S.who ? able(S.s).filter(here).map(b => L.priceOf(b, S.s)) : [], low = Math.min(...all);
+    q('#bkSum').textContent = Math.max(...all) > low ? t('from', { p: short(low) }) : p == null ? '—' : app.say.money(p).full;
     const go = q('#bkGo'), last = S.view === 'rev' || course; go.classList.toggle('last', last); go.classList.toggle('silver', ready()); go.classList.toggle('dark', !ready()); go.lastElementChild.textContent = t(last ? (course ? 'crs.send' : 'bk.send') : 'bk.next');
     q('footer .total').hidden = S.view === 'rev';
     // the line above the button: what is chosen, and at the end that the button must be pressed

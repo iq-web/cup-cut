@@ -31,7 +31,7 @@ export const DEFAULTS = {
     bonus: {
       ar: 'إذا لم تتقن المهنة، نمنحك شهرًا إضافيًا مجانًا',
       ckb: 'ئەگەر پیشەکەت باش فێر نەبوویت، مانگێکی زیادە بە خۆڕایی دەتدەینێ',
-      en: "If you haven't mastered the craft, we give you an extra month for free"
+      en: 'If you haven’t mastered the craft, we give you an extra month for free'
     }
   },
   gallery: [] // photo links, uploaded from admin.html

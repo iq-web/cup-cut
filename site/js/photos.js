@@ -21,10 +21,10 @@ async function read(file) {
   try { await img.decode(); if (!img.naturalWidth) throw new Error('empty'); } catch (e) { throw Object.assign(new Error('not a picture'), { mine: NOT }); } finally { setTimeout(() => URL.revokeObjectURL(u), 1e4); }
   return img;
 }
-/** A part of a picture at w × h. Made smaller in steps of a half, so nothing gets jagged. */
+/** A part of a picture at w × h. Made smaller in steps of a half, so nothing gets jagged. An iPhone draws nothing at all on a canvas over 16.7 million dots, and its own photos can have 48. */
 function part(img, x, y, sw, sh, w, h) {
   let k = 1;
-  while (sw / (w * k) > 2) k *= 2;
+  while (sw / (w * k) > 2 && w * h * k * k * 4 < 16e6) k *= 2;
   let [c, g] = canvas(w * k, h * k);
   g.drawImage(img, x, y, sw, sh, 0, 0, c.width, c.height);
   for (; k > 1; k /= 2) { const [d, e] = canvas(w * k / 2, h * k / 2); e.drawImage(c, 0, 0, d.width, d.height); c = d; }

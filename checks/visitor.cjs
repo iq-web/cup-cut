@@ -59,6 +59,9 @@ const T = {
     for (const [w, h] of [[390, 780], [320, 568], [844, 390]]) {
       const { p, end, log } = await calmly({ w, h }); await p.waitForTimeout(500); const at = `${w}x${h}: `;
       const bar = () => p.evaluate(() => { const d = document.querySelector('#dock').getBoundingClientRect(), b = document.querySelector('#dock [data-book]').getBoundingClientRect(), top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return { low: Math.round(innerHeight - d.bottom), wide: Math.round(d.width) === innerWidth, tall: Math.round(d.height), size: [Math.round(b.width), Math.round(b.height)], free: !!top && !!top.closest('[data-book]'), parts: document.querySelectorAll('#dock > *').length }; });
+      // while the page moves nothing lies on the big logo, and the languages are never read on its bright plate
+      const lies = []; for (let y = 0; y < h; y += 40) { await p.evaluate(v => scrollTo({ top: v, behavior: 'instant' }), y); await p.waitForTimeout(60); lies.push(await p.evaluate(() => { const s = document.querySelector('#slot').getBoundingClientRect(), t = document.querySelector('#tongue').getBoundingClientRect(), r = s.width / 2.12, cx = s.left + s.width / 2, cy = s.top + s.height / 2, dx = Math.max(t.left - cx, 0, cx - t.right), dy = Math.max(t.top - cy, 0, cy - t.bottom); return t.bottom > 0 && Math.hypot(dx, dy) < r && !document.documentElement.classList.contains('past'); })); }
+      want(at + 'nothing lies on the logo, wherever the page stands', !lies.includes(true), lies); await p.waitForTimeout(450);
       const long = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), seen = [];
       for (const k of [0, .25, .5, .75, 1]) { await p.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), long * k); await p.waitForTimeout(120); seen.push(await bar()); }
       want(at + 'the booking button is under the thumb wherever the page stands', seen.every(b => b.low === 0 && b.wide && b.free && b.size[0] >= 90 && b.size[1] >= 42 && b.tall <= 66), seen);
@@ -80,7 +83,8 @@ const T = {
     want('page behind is locked', await p.evaluate(() => document.documentElement.classList.contains('locked')));
     want('no price before a choice, no way back on the first step', (await p.textContent('#bkSum')) === '—' && !(await p.isVisible(BACK)));
     await p.click(NEXT); want('next without a service: it says what is missing', await view(p) === 'svc' && !!(await flash(p)));
-    await go(p, '#book [data-svc=cut]', 'bar'); want('choosing moves on by itself, and the price is there', (await p.textContent('#bkSum')).startsWith('10 ألف') && await p.isVisible(BACK));
+    await go(p, '#book [data-svc=cut]', 'bar'); want('choosing moves on by itself, and the price says "from", because the barbers do not all cost the same', (await p.textContent('#bkSum')) === 'من 10 ألف' && await p.isVisible(BACK), await p.textContent('#bkSum'));
+    want('one margin for everything in the window', await p.evaluate(() => { const side = (s, k) => Math.round(document.querySelector('#book ' + s).getBoundingClientRect()[k]), same = a => Math.max(...a) - Math.min(...a) <= 1; return same(['#bkHead', '.bars i', '.step .pick', '[data-act=back]'].map(s => side(s, 'right'))) && same(['header [data-act=close]', '.bars b', '.step .pick', '#bkGo'].map(s => side(s, 'left'))); }));
     want('first row: the first free barber, then the four who cut', (await p.$$eval('#book [data-who]', a => a.map(e => e.dataset.who).join())) === 'any,sajjad,ali-hussein,ali-mohammed,ahmed-khalid');
     await p.click(NEXT); want('next without a barber: it says what is missing', await view(p) === 'bar' && !!(await flash(p)));
     await go(p, '[data-who=sajjad]', 'time'); want('the price follows the barber', (await p.textContent('#bkSum')).startsWith('15 ألف')); await p.waitForTimeout(150);

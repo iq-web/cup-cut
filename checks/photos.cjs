@@ -9,7 +9,7 @@ def make(w, h, name, turn=0):
     im = Image.fromarray(a)
     if turn: im = im.rotate(90, expand=True); e = Image.Exif(); e[0x0112] = 6; im.save('${TMP}/' + name, quality=95, exif=e) # stored lying, with the note phones write
     else: im.save('${TMP}/' + name, quality=95)
-make(3000, 4000, 'map-tall.jpg'); make(4000, 2200, 'map-wide.jpg'); make(1500, 2000, 'map-turned.jpg', 1); make(420, 560, 'map-small.jpg')
+make(3000, 4000, 'map-tall.jpg'); make(4000, 2200, 'map-wide.jpg'); make(1500, 2000, 'map-turned.jpg', 1); make(420, 560, 'map-small.jpg'); make(6048, 8064, 'map-huge.jpg')
 open('${TMP}/bad.jpg', 'wb').write(b'nothing')`]);
 (async () => {
   const { p, end, log } = await open({ w: 390, h: 780, page: 'admin.html', gl: false }), cdp = await p.context().newCDPSession(p);
@@ -26,6 +26,9 @@ open('${TMP}/bad.jpg', 'wb').write(b'nothing')`]);
   await p.waitForSelector('#panel:not([hidden])'); await p.click('[data-tab=pics]');
   try {
     await choose('sajjad', 'map-tall.jpg'); await up(); let k = await same('as it comes', 'sajjad'); want('sharp enough for a phone, and small enough to load', k.w === 960 && k.h === 1200 && k.size < 260, JSON.stringify(k));
+    // a photo of 48 million dots, as a new iPhone takes it: no canvas over the 16.7 million it can draw on
+    await p.evaluate(() => { window.most = 0; const was = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage = function (...a) { window.most = Math.max(window.most, this.canvas.width * this.canvas.height); return was.apply(this, a); }; });
+    await choose('muntadhar', 'map-huge.jpg'); await up(); k = await same('48 million dots', 'muntadhar'); const most = await p.evaluate(() => window.most); want('it is drawn in steps an iPhone can do', most > 0 && most <= 16e6 && k.w === 960, most); await card('muntadhar'); await p.waitForTimeout(300); await p.click('#fit [data-gone]'); await p.click('#ask [data-y]'); await closed(); await p.waitForTimeout(200);
     // two fingers, then one
     await choose('ali-hussein', 'map-tall.jpg'); await up(); const s0 = await seen();
     await finger('touchStart', [[180, 330], [210, 330]]); for (let i = 1; i <= 8; i++) await finger('touchMove', [[180 - 6 * i, 330 - 3 * i], [210 + 6 * i, 330 + 3 * i]]); await finger('touchEnd', []); await p.waitForTimeout(500);

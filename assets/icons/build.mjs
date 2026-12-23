@@ -11,6 +11,7 @@ const SET = {
   cut: 'scissors', skin: 'drop', day: 'calendar-blank', time: 'clock', more: 'calendar-plus', cap: 'graduation-cap', cert: 'certificate', gift: 'calendar-plus', note: 'note-pencil', tag: 'tag', send: ['fill', 'paper-plane-tilt'], warn: 'warning-circle',
   press: 'hand-tap', money: 'money-wavy', wait: 'hourglass-medium',
   camera: 'camera', photo: 'image', trash: 'trash', plus: 'plus', minus: 'minus', edit: 'pencil-simple', again: 'arrows-clockwise', find: 'magnifying-glass', tune: 'sliders-horizontal', shop: 'storefront', list: 'list-bullets', table: 'table', out: 'sign-out', drag: 'arrows-out-cardinal',
+  eye: ['bold', 'eye'], hide: ['bold', 'eye-slash'],
   instagram: 'instagram-logo', tiktok: 'tiktok-logo', facebook: 'facebook-logo', snapchat: 'snapchat-logo'
 };
 const read = (w, name) => {

@@ -10,6 +10,7 @@ import { booking } from './booking.js';
 
 const root = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], { esc } = L;
 const calm = root.classList.contains('calm'), wide = matchMedia('(min-width: 1000px)');
+const row = $('#cards');
 let room = null;
 
 const app = {
@@ -66,9 +67,11 @@ function render() {
   // barbers: the whole card is one button
   $('#cards').innerHTML = team.map(b => {
     const off = away(b), of = offers(b), name = tx(b.name);
-    return `<li><button type="button" class="barber tap" data-book="${esc(b.id)}" ${off ? 'disabled' : ''} aria-label="${esc(t('book.with', { n: name }) + and + (off ? t('team.off') : of.map(o => tx(o.s.name) + ' ' + short(o.p)).join(and)))}"><span class="plate">${portrait(b)}<span class="shine"></span><span class="n"><b>${esc(name)}</b>${off ? `<small>${esc(t('team.off'))}</small>` : of.map(o => `<small><span>${esc(tx(o.s.name))}</span><em>${esc(short(o.p))}</em></small>`).join('') + `<span class="b silver">${esc(t('book.short'))}</span>`}</span></span></button></li>`;
+    return `<li><button type="button" class="barber tap" data-book="${esc(b.id)}" ${off ? 'disabled' : ''}><span class="plate">${portrait(b)}<span class="shine"></span><span class="n"><b>${esc(name)}</b>${off ? `<small>${esc(t('team.off'))}</small>` : of.map(o => `<small><span>${esc(tx(o.s.name))}</span><em>${esc(short(o.p))}</em></small>`).join('') + `<span class="b silver">${esc(t('book.short'))}</span>`}</span></span></button></li>`;
   }).join('');
   $('#dots').innerHTML = team.map(() => '<i></i>').join('');
+  // a tablet or a phone held sideways shows three cards at once: there the row starts in its middle, so no side stands empty
+  if (!wide.matches && innerWidth >= 640 && !row.dataset.set) { const li = row.children[team.length >> 1], a = row.getBoundingClientRect(), b = li && li.getBoundingClientRect(); if (b && b.width) { row.dataset.set = 1; row.scrollLeft += b.left + b.width / 2 - a.left - a.width / 2; } }
   $('#cards').style.setProperty('--n', team.length);
 
   // course
@@ -109,7 +112,6 @@ function facts(tel, h, team) {
 }
 
 /* ---------- the row of barbers: cards turn in 3D as they pass ---------- */
-const row = $('#cards');
 let turning = 0;
 function turn() {
   turning = 0;
@@ -179,22 +181,28 @@ row.addEventListener('focusin', e => { const li = e.target.closest('li'); if (li
 document.addEventListener('contextmenu', e => { if (matchMedia('(pointer: coarse)').matches && !e.target.closest('input, textarea')) e.preventDefault(); });
 
 /* ---------- the bar under the thumb: where one is on the page, and one press to every part of it ---------- */
+const asked = { id: '', until: 0 }; let mark = () => {}; // the part that was asked for in the bar: it stays marked there until the visitor goes on by himself
 /** Goes to a part of the page without filling the phone's back button with places. */
 function to(a, e) {
   const part = document.getElementById(a.hash.slice(1));
   if (!part) return;
   e.preventDefault(); part.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
   part.tabIndex = -1; part.focus({ preventScroll: true });
+  asked.id = part.id; asked.until = performance.now() + 1500; mark();
 }
 {
   const ways = $$('#dock a, #bar nav a'), mid = new Set();
   let end = false;
-  const mark = () => { const now = end ? 'visit' : [...mid].pop(); ways.forEach(a => { if (a.hash.slice(1) === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
-  const o = new IntersectionObserver(es => { es.forEach(e => (e.isIntersecting ? mid.add(e.target.id) : mid.delete(e.target.id))); mark(); }, { rootMargin: '-46% 0px -53% 0px' });
-  new IntersectionObserver(es => { end = es.at(-1).isIntersecting && es.at(-1).intersectionRatio > .96; mark(); }, { threshold: [0, .97] }).observe($('footer')); // the last part never reaches the middle of a tall screen
+  const fresh = () => { if (performance.now() > asked.until) asked.id = ''; mark(); };
+  mark = () => { const now = asked.id || (end ? 'visit' : [...mid].pop()); ways.forEach(a => { if (a.hash.slice(1) === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
+  const o = new IntersectionObserver(es => { es.forEach(e => (e.isIntersecting ? mid.add(e.target.id) : mid.delete(e.target.id))); fresh(); }, { rootMargin: '-46% 0px -53% 0px' });
+  new IntersectionObserver(es => { end = es.at(-1).isIntersecting && es.at(-1).intersectionRatio > .96; fresh(); }, { threshold: [0, .97] }).observe($('footer')); // the last part never reaches the middle of a tall screen
   ['services', 'team', 'course', 'visit'].forEach(id => o.observe(document.getElementById(id)));
-  // the small logo comes into the bar when the large one has left the screen
-  new IntersectionObserver(es => root.classList.toggle('past', !es.at(-1).isIntersecting), { rootMargin: '-64px 0px 0px 0px', threshold: wide.matches ? 1 : 0 }).observe($(wide.matches ? '#say' : '#slot')); // on a computer the bar closes before the words reach the logo in it
+  // on a phone the closed bar with the small logo comes when the large sign has left the screen, on a computer the bar closes as soon as the sign reaches it
+  let top = null;
+  const watch = () => { if (top) top.disconnect(); top = new IntersectionObserver(es => root.classList.toggle('past', wide.matches ? es.at(-1).intersectionRatio < .98 : !es.at(-1).isIntersecting), { rootMargin: '-64px 0px 0px 0px', threshold: wide.matches ? .98 : 0 }); top.observe($('#slot')); };
+  watch(); if (wide.addEventListener) wide.addEventListener('change', watch); // a tablet that is turned
+  $('#bar').addEventListener('focusin', e => { if (!wide.matches && !root.classList.contains('past') && scrollY && e.target.matches(':focus-visible')) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
 }
 
 /* ---------- the logo at the end of the page, where the C still bites ---------- */
@@ -210,6 +218,8 @@ $('#big .logo').innerHTML = `<path class="j up" d="${LOGO.up1}"/><path class="j 
 icons(); touch(); still('#book, .sheet, .stage', '.step'); soft('.step');
 render();
 app.refresh();
+// a page left open since yesterday reads the prices and hours again as soon as it is looked at
+let read = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - read > 3e5) { read = Date.now(); app.refresh(); } });
 book.week(); // booked hours are known before anybody asks for them
 book.resume(); // back from WhatsApp on a phone that had thrown the page away
 if (location.hash.length > 1) { const e = document.getElementById(location.hash.slice(1)); if (e) requestAnimationFrame(() => e.scrollIntoView({ behavior: 'auto' })); }

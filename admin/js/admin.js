@@ -136,14 +136,13 @@ async function load() {
   S.course = course || [];
   const all = [...weeks[0], ...S.course], fresh = S.known ? all.filter(r => !S.known.has(r.id) && r.status === 'new') : [];
   S.known = new Set([...(S.known || []), ...all.map(r => r.id)]);
-  if (fresh.length === 1) { const r = fresh[0]; toast(r.type === 'course' ? `طلب دورة جديد: ${r.name}` : `حجز جديد: ${r.name}، ${when(r)}`, ['شوفه', () => { r.type === 'course' ? tab('course') : goDay(r.day); openRow(r.id); }]); }
+  if (fresh.length === 1) { const r = fresh[0]; toast(r.type === 'course' ? `طلب دورة جديد: ${r.name}` : `حجز جديد: ${r.name}، ${when(r)}`, ['شوفه', () => show(r)]); }
   else if (fresh.length > 1) toast(`حجوزات جديدة: ${fresh.length}`);
   S.live = Date.now(); state();
 }
 const state = () => { const e = $('#live'), off = S.live < 0; e.className = off ? 'off' : ''; e.textContent = off ? 'ما اكو اتصال' : ''; };
-const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
 /** The line under the title: which day it is, and the time. */
-function stamp() { const n = L.now(); $('#date').textContent = `${ar.dayName(n.key)} ${+n.key.slice(8)} ${MONTHS[+n.key.slice(5, 7) - 1]} · ${ar.clock(n.mins)} ${ar.slot(n.mins).p}`; }
+function stamp() { const n = L.now(); $('#date').textContent = `${ar.dayName(n.key)} ${ar.date(n.key)} · ${ar.clock(n.mins)} ${ar.slot(n.mins).p}`; }
 setInterval(stamp, 5000);
 
 /** Changes what the site shows. Refuses when another device saved first; `again`: the change is safe to repeat on the newer content. */
@@ -306,7 +305,7 @@ function table() {
 
 /* ================= course requests ================= */
 const ago = iso => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4)), d = new Date(Date.parse(iso) + 3 * 36e5); return m < 1 ? 'هسه' : m < 60 ? 'قبل ' + count(m, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة') : m < 1440 ? 'قبل ' + count(Math.round(m / 60), 'ساعة', 'ساعتين', 'ساعات', 'ساعة') : ar.date(d.toISOString().slice(0, 10)); };
-const courseCard = r => { const d = new Date(Date.parse(r.created_at) + 3 * 36e5), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return line(r, ar.date(d.toISOString().slice(0, 10)), `${ar.clock(m)} ${ar.slot(m).p}`, STEPS, `طلب دورة · <bdi dir="ltr">${esc(L.showPhone(r.phone))}</bdi>`); };
+const courseCard = r => { const d = new Date(Date.parse(r.created_at) + 3 * 36e5), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return line(r, ar.date(d.toISOString().slice(0, 10)), `${ar.clock(m)} ${ar.slot(m).p}`, STEPS, `طلب دورة، <bdi dir="ltr">${esc(L.showPhone(r.phone))}</bdi>`); };
 function courses() {
   const open = S.course.filter(r => r.status === 'new'), rest = S.course.filter(r => r.status !== 'new');
   set('#clist', (S.course.length ? '' : '<p class="empty"><b>ما اكو طلبات بعد</b>أي واحد يسجّل بالدورة من الموقع يطلع اسمه ورقمه هنا.</p>')
@@ -315,17 +314,20 @@ function courses() {
 }
 
 /* ================= one booking ================= */
-/** Ready texts for the customer, in the language they booked in. */
+/** Ready texts for the customer, in the language they booked in: one for every state of a booking (new, confirmed, done, noshow, cancelled) and of a course request (c_…). */
 const SAY = {
-  ar: { ok: 'مرحبًا {n}، موعدك بصالون CUP CUT تأكّد.\n{d}، الساعة {h}\n{w}: {b}\nالسعر: {p}', no: 'مرحبًا {n}، نعتذر منك، ما نكدر نستقبلك {d} الساعة {h}. تكدر تختار وقت ثاني من الموقع.', course: 'مرحبًا {n}، وصلنا طلبك لدورة الحلاقة بصالون CUP CUT.' },
-  ckb: { ok: 'سڵاو {n}، نۆرەکەت لە سالۆنی CUP CUT پشتڕاست کرایەوە.\n{d}، کاتژمێر {h}\n{w}: {b}\nنرخ: {p}', no: 'سڵاو {n}، داوای لێبوردن دەکەین، ناتوانین {d} کاتژمێر {h} پێشوازیت لێ بکەین. دەتوانیت کاتێکی تر لە ماڵپەڕەکە هەڵبژێریت.', course: 'سڵاو {n}، داواکارییەکەت بۆ خولی سەرتاشی لە سالۆنی CUP CUT گەیشت.' },
-  en: { ok: 'Hi {n}, your visit to CUP CUT is confirmed.\n{d}, {h}\n{w}: {b}\nPrice: {p}', no: 'Hi {n}, we are sorry, we cannot take your visit on {d} at {h}. You can pick another time on our site.', course: 'Hi {n}, we got your request for the barber course at CUP CUT.' }
+  ar: { new: 'مرحبًا {n}، وصلنا حجزك بصالون CUP CUT.\n{d}، الساعة {h}\n{w}: {b}\nالسعر: {p}', confirmed: 'مرحبًا {n}، موعدك بصالون CUP CUT تأكّد.\n{d}، الساعة {h}\n{w}: {b}\nالسعر: {p}', done: 'مرحبًا {n}، شكرًا على زيارتك لصالون CUP CUT.', noshow: 'مرحبًا {n}، انتظرناك {d} الساعة {h} وما إجيت. تكدر تختار وقت ثاني من الموقع.', cancelled: 'مرحبًا {n}، نعتذر منك، ما نكدر نستقبلك {d} الساعة {h}. تكدر تختار وقت ثاني من الموقع.',
+    c_new: 'مرحبًا {n}، وصلنا طلبك لدورة الحلاقة بصالون CUP CUT.', c_confirmed: 'مرحبًا {n}، انسجّل اسمك بدورة الحلاقة بصالون CUP CUT.', c_done: 'مبروك {n}، كمّلت دورة الحلاقة بصالون CUP CUT.', c_cancelled: 'مرحبًا {n}، ويّاك صالون CUP CUT بخصوص دورة الحلاقة.' },
+  ckb: { new: 'سڵاو {n}، نۆرەکەت لە سالۆنی CUP CUT پێمان گەیشت.\n{d}، کاتژمێر {h}\n{w}: {b}\nنرخ: {p}', confirmed: 'سڵاو {n}، نۆرەکەت لە سالۆنی CUP CUT پشتڕاست کرایەوە.\n{d}، کاتژمێر {h}\n{w}: {b}\nنرخ: {p}', done: 'سڵاو {n}، سوپاس بۆ سەردانت لە سالۆنی CUP CUT.', noshow: 'سڵاو {n}، {d} کاتژمێر {h} چاوەڕێت بووین و نەهاتیت. دەتوانیت کاتێکی تر لە ماڵپەڕەکە هەڵبژێریت.', cancelled: 'سڵاو {n}، داوای لێبوردن دەکەین، ناتوانین {d} کاتژمێر {h} پێشوازیت لێ بکەین. دەتوانیت کاتێکی تر لە ماڵپەڕەکە هەڵبژێریت.',
+    c_new: 'سڵاو {n}، داواکارییەکەت بۆ خولی سەرتاشی لە سالۆنی CUP CUT گەیشت.', c_confirmed: 'سڵاو {n}، ناوت لە خولی سەرتاشی سالۆنی CUP CUT تۆمار کرا.', c_done: 'پیرۆزە {n}، خولی سەرتاشیت لە سالۆنی CUP CUT تەواو کرد.', c_cancelled: 'سڵاو {n}، سالۆنی CUP CUT لەبارەی خولی سەرتاشییەوە پەیوەندیت پێوە دەکات.' },
+  en: { new: 'Hi {n}, we got your booking at CUP CUT.\n{d}, {h}\n{w}: {b}\nPrice: {p}', confirmed: 'Hi {n}, your visit to CUP CUT is confirmed.\n{d}, {h}\n{w}: {b}\nPrice: {p}', done: 'Hi {n}, thank you for visiting CUP CUT.', noshow: 'Hi {n}, we waited for you on {d} at {h}. You can pick another time on our site.', cancelled: 'Hi {n}, we are sorry, we cannot take your visit on {d} at {h}. You can pick another time on our site.',
+    c_new: 'Hi {n}, we got your request for the barber course at CUP CUT.', c_confirmed: 'Hi {n}, you are signed up for the barber course at CUP CUT.', c_done: 'Congratulations {n}, you completed the barber course at CUP CUT.', c_cancelled: 'Hi {n}, this is CUP CUT about the barber course.' }
 };
 function toCustomer(r) {
   if (!r.phone) return '';
-  const l = SAY[r.lang] ? r.lang : 'ar', k = speak(l), b = barber(r.barber), kind = r.type === 'course' ? 'course' : ['cancelled', 'noshow'].includes(r.status) ? 'no' : 'ok';
+  const l = SAY[r.lang] ? r.lang : 'ar', k = speak(l), b = barber(r.barber);
   const v = r.type === 'course' ? { n: r.name } : { n: r.name, d: k.dayName(r.day) + ' ' + k.date(r.day), h: k.hour(r.at).full, w: k.t(L.withKey(r.service)), b: b ? k.tx(b.name) : '', p: k.money(r.total).full };
-  return L.waLink(r.phone, SAY[l][kind].replace(/\{(\w)\}/g, (m, x) => v[x] ?? ''));
+  return L.waLink(r.phone, SAY[l][(r.type === 'course' ? 'c_' : '') + r.status].replace(/\{(\w)\}/g, (m, x) => v[x] ?? ''));
 }
 const rowOf = id => S.rows.get(id) || S.course.find(r => r.id === id) || (S.found || []).find(r => r.id === id);
 function replace(r) { if (r.type === 'course') S.course = S.course.map(x => (x.id === r.id ? r : x)); else S.rows.set(r.id, r); if (S.found) S.found = S.found.map(x => (x.id === r.id ? r : x)); }
@@ -338,7 +340,7 @@ async function patch(r, body) {
 }
 function openRow(id) {
   const r = rowOf(id); if (!r) return;
-  const isC = r.type === 'course', names = isC ? STEPS : STATES, p = [];
+  const now = () => rowOf(id) || r, isC = r.type === 'course', names = isC ? STEPS : STATES, p = []; // now(): as it stands at the moment; deleted on another device: as it was
   if (r.status === 'new') p.push(['الواتساب', r.wa ? 'فتحه، شوف رسالته' : stale(r) ? (isC ? 'ما كمّل' : 'ما كمّل، وموعده انفتح لغيره') : 'بعده ما فتحه']);
   p.push(['الموبايل', r.phone ? `<bdi dir="ltr">${esc(L.showPhone(r.phone))}</bdi>` : 'ما مكتوب']);
   if (!isC) p.push(['الخدمة', esc(serviceName(r.service))], [ar.t(L.withKey(r.service)), esc(barberName(r.barber))], ['الموعد', when(r)]);
@@ -356,12 +358,12 @@ function openRow(id) {
       <div class="row2">${future ? `<button type="button" class="b dark tap" data-move>${icon('day')}غيّر الموعد</button>` : ''}${r.note ? '' : `<button type="button" class="b dark tap" data-note>${icon('note')}ملاحظة</button>`}<button type="button" class="b dark tap" data-del>${icon('trash')}احذف</button></div>`,
     foot: r.phone ? `<a class="b silver tap" href="${esc(toCustomer(r))}" target="_blank" rel="noopener">${icon('wa')}واتساب</a><a class="b dark tap" href="tel:+964${esc(r.phone.slice(1))}">${icon('tel')}اتصال</a>` : '',
     on: {
-      input: () => { $('#sheet [data-save]').hidden = $('#eNote').value.trim() === (rowOf(id).note || ''); },
+      input: () => { $('#sheet [data-save]').hidden = $('#eNote').value.trim() === (now().note || ''); },
       async click(e) {
-        const st = e.target.closest('[data-st]'), yes = e.target.closest('[data-yes]'), cur = rowOf(id);
+        const st = e.target.closest('[data-st]'), yes = e.target.closest('[data-yes]'), cur = now();
         // the big button confirms, closes the window and offers the message to the customer
         if (yes) await work(yes, async () => { const n = await patch(cur, { status: 'confirmed' }); shut(true); if (n) toast(isC ? `انسجل ${n.name} بالدورة` : `تأكّد حجز ${n.name}`, n.phone ? ['بلّغه بالواتساب', toCustomer(n)] : null); });
-        else if (st && cur && st.dataset.st !== cur.status) {
+        else if (st && st.dataset.st !== cur.status) {
           await work(st, async () => { const n = await patch(cur, { status: st.dataset.st }); if (!n) return shut(true); $$('#sheet [data-st]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st === n.status))); const a = $('#sheet footer a'), y = $('#sheet [data-yes]'); if (a) a.href = toCustomer(n); if (y) y.hidden = n.status !== 'new'; toast('انحفظ: ' + names[n.status]); }, names[st.dataset.st]);
         } else if (e.target.closest('[data-save]')) { const b = e.target.closest('[data-save]'); if (await work(b, () => patch(cur, { note: $('#eNote').value.trim() || null }))) { b.hidden = true; toast('انحفظت الملاحظة'); } }
         else if (e.target.closest('[data-note]')) { e.target.closest('[data-note]').hidden = true; $('#eBox').hidden = false; $('#eNote').focus(); }
@@ -449,6 +451,14 @@ function goDay(key) {
   if (key < S.from || key > L.shift(S.from, 6)) S.from = key >= today() && far(key) < 7 ? today() : key;
   draw();
   if (S.from !== old) load().then(draw, fail);
+}
+/** From a message on the screen to the booking itself. What was typed and not saved is asked about first. */
+async function show(r) {
+  if ($('#fit').open) return toast('خلّص الصورة أول، وبعدها شوف الحجز.');
+  if (sh && sh.guard && sh.dirty && !await ask('التعديل ما انحفظ. تطلع بدون حفظ؟', 'اطلع بدون حفظ', 'ارجع للتعديل')) return;
+  if (!await free()) return;
+  if (r.type === 'course') await tab('course'); else goDay(r.day);
+  openRow(r.id);
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); });
 $('#again').addEventListener('click', async e => { const b = e.currentTarget; if (b.classList.contains('spin')) return; b.classList.add('spin'); try { await load(); draw(); } catch (x) { fail(x); } b.classList.remove('spin'); });

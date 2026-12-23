@@ -88,6 +88,7 @@ node checks/server-visitor.cjs             # حجز حقيقي على سيرفر
 node checks/server-panel1.cjs              # وكذلك panel2 a، panel2 b، panel3، panel4. الأول يشتغل قبل الثامنة مساءً بتوقيت بغداد
 node checks/server-attack.cjs flood      # محاولات تخريب على السيرفر المحلي. وكذلك data و page
 node checks/server-first-admin.cjs           # رابط أول مدير: يشتغل مرة وحدة
+node checks/https.cjs .                    # نسخة الدومين (مجلد المستودع): كل صفحة تنفتح بـ http تنتقل لـ https
 ```
 
 نسخة المعاينة (بدون سيرفر): `node checks/preview.mjs مجلد-فارغ`، وفحصها `node checks/frame.cjs نفس-المجلد`.

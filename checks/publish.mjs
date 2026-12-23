@@ -1,7 +1,7 @@
 // Writes the real site into the folder GitHub Pages serves: node checks/publish.mjs <folder of the repository>
 //   <folder>/        the website        <folder>/admin/   the admin panel
 // Same files as site/, connected to the server. The link's own address goes into the head: the domain in <folder>/CNAME, where GitHub Pages reads it, or the GitHub address without that file.
-// Search engines stay out until the owner wants them in.
+// Search engines find the domain's front page and nothing else: every other copy says noindex, the panel too.
 import { cpSync, readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -19,6 +19,15 @@ const ONLY_PANEL = ['admin', 'admin-edit', 'photos'].map(f => `js/${f}.js`).conc
 for (const f of readdirSync(SITE)) if (!f.endsWith('.html')) cpSync(join(SITE, f), join(out, f), { recursive: true, filter: s => !ONLY_PANEL.some(x => s.endsWith('/' + x)) });
 for (const f of PANEL) cpSync(join(SITE, f), join(out, 'admin', f), { recursive: true });
 for (const f of ['js/preview.js', 'admin/js/preview.js']) rmSync(join(out, f), { force: true }); // belonged to the trial copy
-writeFileSync(join(out, 'index.html'), secure(read('index.html')).replace('</title>', `</title>\n<meta property="og:image" content="${LINK}img/share.jpg">\n<meta property="og:url" content="${LINK}">\n<meta name="robots" content="noindex">`));
+const once = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('expected once: ' + a); return s.replace(a, () => b); };
+let page = once(secure(read('index.html')), '</title>', `</title>\n<meta property="og:image" content="${LINK}img/share.jpg">\n<meta property="og:url" content="${LINK}">`);
+if (DOMAIN) {
+  page = once(page, '<meta name="robots" content="noindex">', `<link rel="canonical" href="${LINK}">`);
+  page = once(page, '"name":"CUP CUT",', `"name":"CUP CUT","url":"${LINK}","image":"${LINK}img/share.jpg","logo":"${LINK}img/icon-192.png",`);
+  page = once(page, '</head>', `<script type="application/ld+json">\n${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'CUP CUT', alternateName: DOMAIN, url: LINK, inLanguage: ['ar', 'ckb', 'en'] })}\n</script>\n</head>`);
+  writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${LINK}sitemap.xml\n`);
+  writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${LINK}</loc></url>\n</urlset>\n`);
+} else for (const f of ['robots.txt', 'sitemap.xml']) rmSync(join(out, f), { force: true });
+writeFileSync(join(out, 'index.html'), page);
 writeFileSync(join(out, 'admin/index.html'), secure(read('admin.html')).replace('href="index.html"', 'href="../"'));
 console.log('written', out, 'for', LINK);

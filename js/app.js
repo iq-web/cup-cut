@@ -93,21 +93,21 @@ function render() {
   $('#vLinks').innerHTML = `<a class="b ink tap" href="tel:+964${esc(main.slice(1))}">${icon('tel')}${t('visit.call')}</a><a class="b ink tap" href="${esc(L.waLink(main))}" target="_blank" rel="noopener">${icon('wa')}${t('visit.wa')}</a>${map ? `<a class="b white tap" href="${esc(map)}" target="_blank" rel="noopener">${icon('pin')}${t('visit.map')}</a>` : ''}`;
   $('#fTeam').innerHTML = team.filter(b => b.phone).map(b => `<li><a class="tap" href="tel:+964${esc(b.phone.slice(1))}"><b>${esc(tx(b.name))}</b><bdi dir="ltr">${esc(L.showPhone(b.phone))}</bdi>${icon('tel')}</a><a class="key tap" href="${esc(L.waLink(b.phone))}" target="_blank" rel="noopener" aria-label="${esc(t('visit.wa') + and + tx(b.name))}">${icon('wa')}</a></li>`).join('');
   tick(true);
-  facts(main, h, team);
 
   // footer
   const social = { instagram: ['Instagram', 'https://instagram.com/'], tiktok: ['TikTok', 'https://www.tiktok.com/@'], facebook: ['Facebook', 'https://facebook.com/'], snapchat: ['Snapchat', 'https://www.snapchat.com/add/'] };
   const links = Object.entries(social).map(([key, [n, base]]) => { const v = String(c.salon[key] || '').trim(); return v && [key, n, L.safeUrl(v) || (/^@?[\w.-]+$/.test(v) ? base + v.replace(/^@/, '') : '')]; }).filter(x => x && x[2]);
+  facts(main, h, team, links.map(x => x[2]));
   $('#fSocial').hidden = !links.length;
   $('#fSocial').innerHTML = links.map(([key, n, u]) => `<li><a class="key tap" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}">${icon(key)}</a></li>`).join('');
   $('#demo').hidden = !CONFIG.demo;
   turn(); rise($('#page')); depths();
 }
 
-/** What search engines read about the salon, kept in step with the panel. */
-function facts(tel, h, team) {
+/** What search engines read about the salon, kept in step with the panel. What the page brought along stays (its own address, from checks/publish.mjs). */
+function facts(tel, h, team, links) {
   const prices = team.flatMap(b => offers(b).map(o => o.p)), n = v => v.toLocaleString('en-US'), at = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), names = speak('en').t('days');
-  $('#facts').textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'HairSalon', name: 'CUP CUT', telephone: '+964' + tel.slice(1), priceRange: prices.length ? `${n(Math.min(...prices))} - ${n(Math.max(...prices))} IQD` : undefined, currenciesAccepted: 'IQD', hasMap: L.safeUrl(app.c.salon.map) || undefined,
+  $('#facts').textContent = JSON.stringify({ ...JSON.parse($('#facts').textContent), telephone: '+964' + tel.slice(1), priceRange: prices.length ? `${n(Math.min(...prices))} - ${n(Math.max(...prices))} IQD` : undefined, currenciesAccepted: 'IQD', hasMap: L.safeUrl(app.c.salon.map) || undefined, sameAs: links.length ? links : undefined, address: { '@type': 'PostalAddress', addressCountry: 'IQ', streetAddress: app.say.tx(app.c.salon.address) || undefined },
     openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: names.filter((_, i) => !(h.closed || []).includes(i)), opens: at(h.open), closes: h.close === 1440 ? '23:59' : at(h.close) } });
 }
 

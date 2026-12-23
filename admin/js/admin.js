@@ -49,13 +49,13 @@ addEventListener('storage', e => { if (e.key !== KEY || CONFIG.demo) return; con
 /** The one-time link that makes the admin's account: panel address + #new=<token> */
 const invite = () => (CONFIG.demo ? '' : (location.hash.match(/^#new=([\w-]{40,64})$/) || [])[1] || '');
 /** The same form signs in or makes the account. While making it the password can be read, so a slip of the finger is seen. */
-function face() {
+function guise() {
   const n = !!invite();
   $('#gTitle').textContent = n ? 'سوّي حساب المدير' : 'لوحة الإدارة'; $('#gNew').hidden = !n;
   $('#gPass').type = n ? 'text' : 'password'; $('#gPass').autocomplete = n ? 'new-password' : 'current-password'; ['autocapitalize', 'autocorrect'].forEach(k => $('#gPass').setAttribute(k, 'off')); $('#gPass').spellcheck = false;
   $('#gGo span').textContent = n ? 'سوّي الحساب وادخل' : 'دخول';
 }
-addEventListener('hashchange', () => { if (!ses) face(); });
+addEventListener('hashchange', () => { if (!ses) guise(); });
 const WHY = { bad_link: 'هذا الرابط مستعمل أو خلص وقته. إذا عندك حساب، افتح اللوحة وادخل بي.', bad_email: 'الإيميل مو مكتوب صح.', short_password: 'كلمة المرور لازم 8 حروف أو أكثر.', weak_password: 'الكلمة سهلة. اختار كلمة أقوى.', email_used: 'هذا الإيميل عنده حساب من قبل. اكتب كلمة مروره نفسها، أو استعمل إيميل ثاني.' };
 function gate(msg) {
   forget(); clearInterval(clock);
@@ -65,7 +65,7 @@ function gate(msg) {
   $('#panel').hidden = true; $('#hold').hidden = true; $('#gate').hidden = false;
   document.body.className = 'out'; document.title = 'لوحة CUP CUT';
   $('#gErr').textContent = msg || '';
-  $('#gPass').value = ''; face();
+  $('#gPass').value = ''; guise();
 }
 $('#sign').addEventListener('submit', async e => {
   e.preventDefault();
@@ -79,11 +79,11 @@ $('#sign').addEventListener('submit', async e => {
     try {
       await call('/functions/v1/cc-first-admin', { method: 'POST', body: { token: link, email, password }, wait: 25000 });
       history.replaceState(null, '', location.pathname + location.search); f.password.type = 'password'; // the link has done its work
-    } catch (x) { $('#gErr').textContent = WHY[x.message] || 'ما كدرنا نسوي الحساب. تأكد من الإنترنت وجرّب مرة ثانية.'; btn.classList.remove('busy'); face(); return; }
+    } catch (x) { $('#gErr').textContent = WHY[x.message] || 'ما كدرنا نسوي الحساب. تأكد من الإنترنت وجرّب مرة ثانية.'; btn.classList.remove('busy'); guise(); return; }
   }
   try { keep(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })); await enter(); }
   catch (x) { $('#gErr').textContent = x.server ? (x.status === 429 ? 'محاولات كثيرة. انتظر دقيقة وجرّب.' : 'الإيميل أو كلمة المرور غلط.') : 'ما كدرنا نتصل. تأكد من الإنترنت وجرّب مرة ثانية.'; }
-  btn.classList.remove('busy'); face();
+  btn.classList.remove('busy'); guise();
 });
 async function leave() {
   const a = ses && ses.a;

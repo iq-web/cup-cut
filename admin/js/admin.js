@@ -46,6 +46,17 @@ async function api(path, o = {}) {
 }
 addEventListener('storage', e => { if (e.key !== KEY || CONFIG.demo) return; const was = ses; ses = stored(); if (was && !ses) gate(); });
 
+/** The one-time link that makes the admin's account: panel address + #new=<token> */
+const invite = () => (CONFIG.demo ? '' : (location.hash.match(/^#new=([\w-]{40,64})$/) || [])[1] || '');
+/** The same form signs in or makes the account. While making it the password can be read, so a slip of the finger is seen. */
+function face() {
+  const n = !!invite();
+  $('#gTitle').textContent = n ? 'سوّي حساب المدير' : 'لوحة الإدارة'; $('#gNew').hidden = !n;
+  $('#gPass').type = n ? 'text' : 'password'; $('#gPass').autocomplete = n ? 'new-password' : 'current-password'; ['autocapitalize', 'autocorrect'].forEach(k => $('#gPass').setAttribute(k, 'off')); $('#gPass').spellcheck = false;
+  $('#gGo span').textContent = n ? 'سوّي الحساب وادخل' : 'دخول';
+}
+addEventListener('hashchange', () => { if (!ses) face(); });
+const WHY = { bad_link: 'هذا الرابط مستعمل أو خلص وقته. إذا عندك حساب، افتح اللوحة وادخل بي.', bad_email: 'الإيميل مو مكتوب صح.', short_password: 'كلمة المرور لازم 8 حروف أو أكثر.', weak_password: 'الكلمة سهلة. اختار كلمة أقوى.', email_used: 'هذا الإيميل عنده حساب من قبل. اكتب كلمة مروره نفسها، أو استعمل إيميل ثاني.' };
 function gate(msg) {
   forget(); clearInterval(clock);
   S.rows.clear(); S.course = []; S.known = null; S.found = null;
@@ -54,17 +65,25 @@ function gate(msg) {
   $('#panel').hidden = true; $('#hold').hidden = true; $('#gate').hidden = false;
   document.body.className = 'out'; document.title = 'لوحة CUP CUT';
   $('#gErr').textContent = msg || '';
-  $('#gPass').value = '';
+  $('#gPass').value = ''; face();
 }
 $('#sign').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target.elements, btn = $('#gGo'), email = f.email.value.trim(), password = f.password.value;
   if (btn.classList.contains('busy')) return;
   if (!email || !password) { $('#gErr').textContent = 'اكتب الإيميل وكلمة المرور.'; (email ? f.password : f.email).focus(); return; }
+  const link = invite();
+  if (link && password.length < 8) { $('#gErr').textContent = WHY.short_password; f.password.focus(); return; }
   btn.classList.add('busy'); btn.firstElementChild.textContent = 'لحظة…'; $('#gErr').textContent = '';
+  if (link) {
+    try {
+      await call('/functions/v1/cc-first-admin', { method: 'POST', body: { token: link, email, password }, wait: 25000 });
+      history.replaceState(null, '', location.pathname + location.search); f.password.type = 'password'; // the link has done its work
+    } catch (x) { $('#gErr').textContent = WHY[x.message] || 'ما كدرنا نسوي الحساب. تأكد من الإنترنت وجرّب مرة ثانية.'; btn.classList.remove('busy'); face(); return; }
+  }
   try { keep(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } })); await enter(); }
   catch (x) { $('#gErr').textContent = x.server ? (x.status === 429 ? 'محاولات كثيرة. انتظر دقيقة وجرّب.' : 'الإيميل أو كلمة المرور غلط.') : 'ما كدرنا نتصل. تأكد من الإنترنت وجرّب مرة ثانية.'; }
-  btn.classList.remove('busy'); btn.firstElementChild.textContent = 'دخول';
+  btn.classList.remove('busy'); face();
 });
 async function leave() {
   const a = ses && ses.a;

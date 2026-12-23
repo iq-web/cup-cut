@@ -21,7 +21,8 @@
 <section id="gate" hidden>
   <div class="glass" aria-hidden="true"></div>
   <form id="sign" novalidate>
-    <h1>لوحة الإدارة</h1>
+    <h1 id="gTitle">لوحة الإدارة</h1>
+    <p class="note" id="gNew" hidden>اكتب إيميلك وكلمة مرور من عندك، 8 حروف أو أكثر، واحفظها.</p>
     <label for="gMail"><span>الإيميل</span><input id="gMail" name="email" type="email" autocomplete="username" dir="ltr" inputmode="email" enterkeyhint="next"></label>
     <label for="gPass"><span>كلمة المرور</span><input id="gPass" name="password" type="password" autocomplete="current-password" dir="ltr" enterkeyhint="go"></label>
     <p class="err" id="gErr" role="alert"></p>

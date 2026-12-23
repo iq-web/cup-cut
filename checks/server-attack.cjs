@@ -37,6 +37,7 @@ const part = process.argv[2] || 'flood', BAD = `<img src=x onerror="window.hacke
       want('a signed-in stranger reads and changes nothing', Object.values(out).every(Boolean) && json('select * from public.cc_admins').length === 1 && json("select data from public.cc_content where data ? 'barbers'").length === 1, JSON.stringify(out));
       r = await ask('/rest/v1/rpc/cc_book', { token: other, ip: '1.1.2.3', body: { p: { id: 'CC-STR01', type: 'booking', name: 'x y', phone: null, service: 'cut', barber: 'sajjad', day: day(4), at: 720 } } }); want('nor books like an admin', r.msg === 'bad_phone', JSON.stringify(r));
       const none = Buffer.from('{"alg":"none"}').toString('base64url') + '.' + Buffer.from('{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}').toString('base64url') + '.'; r = await ask('/rest/v1/cc_bookings?select=*', { method: 'GET', token: none }); want('a forged pass is refused', r.status === 401, r.status);
+      for (const f of ['cc_invite_open', 'cc_invite_use']) { r = await ask('/rest/v1/rpc/' + f, { token: other, body: { p_token: 'x', ...(f.endsWith('use') ? { p_user: '22222222-2222-2222-2222-222222222222' } : {}) } }); want('nobody but the server function touches the link of the first admin: ' + f, r.status === 403, r.status); }
       for (const f of ['is_admin', 'busy', 'guard', 'asks']) { r = await ask('/rest/v1/' + (f === 'asks' ? 'asks' : 'rpc/' + f), { method: 'GET' }); want('the inner parts cannot be reached: ' + f, r.status === 404, r.status); }
     }
     if (part === 'page') {

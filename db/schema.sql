@@ -115,6 +115,26 @@ create function cc_private.plain(t text) returns text
 language sql immutable set search_path = '' as
 $$ select regexp_replace(replace(t, chr(13), ''), '[\u0001-\u0009\u000b-\u001f\u007f-\u009f\u00ad\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff]', '', 'g') $$;
 
+-- ---------- the one-time link that makes the admin's account ----------
+-- Only a scrambled form of the link's token is kept. Used by the server function db/functions/cc-first-admin, by nobody else.
+-- A new link: insert into cc_private.invites (hash) values (encode(sha256(convert_to('<token>', 'UTF8')), 'hex'));
+create table cc_private.invites (hash text primary key, until timestamptz not null default now() + interval '7 days');
+alter table cc_private.invites enable row level security;
+create function public.cc_invite_open(p_token text) returns boolean
+language sql stable security definer set search_path = '' as
+$$ select exists (select 1 from cc_private.invites where hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex') and until > now()) $$;
+create function public.cc_invite_use(p_token text, p_user uuid) returns boolean
+language plpgsql volatile security definer set search_path = '' as $$
+begin
+  delete from cc_private.invites where hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex') and until > now();
+  if not found then return false; end if;
+  insert into public.cc_admins (user_id) values (p_user) on conflict do nothing;
+  return true;
+end $$;
+revoke all on cc_private.invites from public, anon, authenticated;
+revoke execute on function public.cc_invite_open(text), public.cc_invite_use(text, uuid) from public, anon, authenticated;
+grant execute on function public.cc_invite_open(text), public.cc_invite_use(text, uuid) to service_role;
+
 -- ---------- what the site calls ----------
 -- hours already held this week; no customer details
 create function public.cc_week() returns table (day date, at smallint, mins smallint, barber text)

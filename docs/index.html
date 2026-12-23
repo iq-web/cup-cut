@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>CUP CUT | صالون حلاقة</title>
+<meta property="og:image" content="https://iq-web.github.io/cup-cut/img/share.jpg">
+<meta property="og:url" content="https://iq-web.github.io/cup-cut/">
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Preview of the CUP CUT barber salon website (موقع صالون حلاقة) in Arabic, Kurdish and English, made for a phone. It opens on a round mirror that lights up, with the 3D logo in dark steel. Visitors choose a service, a barber or the first one free, a day and an hour, leave a name and number and confirm by WhatsApp: the site says at every step that nothing is booked without it. They can also sign up for the barber course. In this preview bookings are only a trial. Dark steel and glass, black, white and grey.">
+<meta name="description" content="صالون CUP CUT: حلاقة وتنظيف بشرة ودورة حلاقة. شوف الأسعار واحجز موعدك ويا حلاقك من الموقع والواتساب.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0B">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CUP CUT | صالون حلاقة">
+<meta property="og:description" content="شوف الأسعار واحجز موعدك ويا حلاقك من الموقع والواتساب.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" as="font" type="font/woff2" href="fonts/messiri-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/messiri-700.woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/book.css">
+<script>
+// Before the first paint: language, direction, and whether the opening plays (once per visit, not for links to a section, not for people who asked for less motion).
+(function (d, w) {
+  var r = d.documentElement, saved, seen, q = (location.search.match(/[?&]lang=(ar|ckb|en)\b/) || [])[1];
+  try { saved = localStorage.getItem('cc.lang'); seen = sessionStorage.getItem('cc.seen'); } catch (e) {}
+  var l = q || (/^(ar|ckb|en)$/.test(saved) ? saved : 'ar'), calm = w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  r.lang = l; r.dir = l === 'en' ? 'ltr' : 'rtl';
+  r.className = 'js' + (calm ? ' calm' : '') + (seen || calm || location.hash.length > 1 || !('noModule' in d.createElement('script')) ? '' : ' opening');
+  // the page never waits for the opening longer than this
+  w.ccLate = setTimeout(function () { r.classList.remove('opening'); w.ccLate = 0; }, 5000);
+  if (!calm) ['scene', '3d/room', '3d/shapes', '3d/delaunator', '3d/logo'].forEach(function (f) { var k = d.createElement('link'); k.rel = 'modulepreload'; k.href = 'js/' + f + '.js'; d.head.appendChild(k); });
+})(document, window);
+</script>
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/preview.js"></script>
+<script type="application/ld+json" id="facts">
+{"@context":"https://schema.org","@type":"HairSalon","name":"CUP CUT","telephone":"+9647839259013","priceRange":"10,000 - 25,000 IQD","currenciesAccepted":"IQD","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"12:00","closes":"23:59"}}
+</script>
+</head>
+<body>
+<a class="jump" href="#services" data-t="to.main">روح للمحتوى</a>
+<canvas id="room" aria-hidden="true"></canvas>
+<div id="boot" aria-hidden="true"><i></i></div>
+<button id="skip" type="button" data-t="skip">تخطّي</button>
+
+<header id="bar">
+  <a class="mark" href="#top" aria-label="CUP CUT"><img src="img/logo.svg" width="98" height="20" alt=""></a>
+  <nav data-aria="nav.label" aria-label="الأقسام"><a href="#services" data-t="tab.price">الأسعار</a><a href="#team" data-t="nav.team">الحلاقين</a><a href="#course" data-t="nav.course" data-on="course">الدورة</a><a href="#visit" data-t="nav.visit">الدوام والأرقام</a></nav>
+  <div id="tongue" role="group" data-aria="lang.open" aria-label="غيّر اللغة"><i id="pill"></i><button type="button" data-lang="ar" lang="ar">عربي</button><button type="button" data-lang="ckb" lang="ckb">کوردی</button><button type="button" data-lang="en" lang="en">English</button></div>
+  <button class="b silver small tap" type="button" data-book data-t="book.short">احجز</button>
+</header>
+
+<div id="page">
+<main>
+<section id="top" class="hero">
+  <div class="spot"><div id="slot" role="img" data-aria="hero.logo" aria-label="لوكو CUP CUT"></div></div>
+  <div id="say">
+    <p class="state" id="hState" style="--i:0"><i></i><b>مفتوح هسه</b> <span>لحد 12 بالليل</span></p>
+    <h1 data-t="hero.title" style="--i:1">قصّتك تبدي من هنا</h1>
+    <p class="how" data-t="hero.sub" style="--i:2">اختار حلاقك وساعتك، وثبّت الحجز بالواتساب.</p>
+    <div class="cta" style="--i:3">
+      <button class="b silver tap" type="button" data-book data-t="book">احجز موعدك</button>
+      <a class="b dark tap" href="#course" data-t="hero.course" data-on="course">دورة الحلاقة</a>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <h2 data-t="svc.title">شنو تريد اليوم؟</h2>
+  <ul id="sList"></ul>
+</section>
+
+<section id="team">
+  <h2 data-t="team.title">الحلاقين</h2>
+  <p class="sub" data-t="team.sub">اضغط على الحلاق اللي تريده.</p>
+  <ul id="cards"></ul>
+  <div id="dots" aria-hidden="true"></div>
+</section>
+
+<section id="course" data-on="course">
+  <div class="roll" data-deep aria-hidden="true"><img src="img/course.webp" alt="" width="1290" height="1140" loading="lazy" draggable="false"></div>
+  <div class="learn">
+    <h2 id="cTitle">دورة الحلاقة</h2>
+    <p id="cText">تدخل الدورة وتطلع بمهنة بيدك، وبشهادة معترف بها.</p>
+    <ul id="cFacts"></ul>
+    <p class="cost"><b id="cPrice">300</b> <span id="cUnit">ألف د.ع</span></p>
+    <button class="b silver big tap" type="button" data-join><i data-i="wa"></i><span data-t="course.btn">سجّل بالدورة</span></button>
+  </div>
+</section>
+
+<section id="gallery" hidden>
+  <h2 data-t="gallery.title">من شغلنا</h2>
+  <ul id="shots" tabindex="0" data-aria="gallery.title" aria-label="من شغلنا"></ul>
+</section>
+
+<section id="visit">
+  <div class="pane silver" data-halo=".4" data-rise>
+    <div class="when">
+      <div class="clock" id="clock" role="img" aria-label=""><i class="h"></i><i class="m"></i><i class="s"></i></div>
+      <div>
+        <h2 id="vState">مفتوح هسه</h2>
+        <p id="vNext">نسد الساعة 12 بالليل</p>
+      </div>
+    </div>
+    <p id="vHours">من 12 الظهر إلى 12 بالليل</p>
+    <p id="vOff" hidden></p>
+    <p id="vWhere" hidden></p>
+    <div class="cta" id="vLinks"></div>
+  </div>
+  <details class="pane steel" data-halo=".3" data-rise>
+    <summary><i data-i="tel"></i><span data-t="foot.team">أرقام الحلاقين</span><i data-i="down" class="caret"></i></summary>
+    <ul id="fTeam"></ul>
+  </details>
+</section>
+</main>
+
+<footer>
+  <button id="big" class="tap" type="button" aria-label="CUP CUT"><svg class="logo" viewBox="90 -165 1610 330" aria-hidden="true"></svg></button>
+  <ul id="fSocial" data-aria="foot.follow" aria-label="تابعنا" hidden></ul>
+  <p id="demo" class="note" data-t="demo" hidden>نسخة معاينة: الحجز هنا تجربة وما ينحفظ.</p>
+</footer>
+</div>
+
+<nav id="dock" data-aria="nav.label" aria-label="الأقسام">
+  <a href="#services"><i data-i="cut"></i><span data-t="tab.price">الأسعار</span></a>
+  <a href="#team"><i data-i="man"></i><span data-t="tab.team">الحلاقين</span></a>
+  <button class="b silver tap" type="button" data-book data-t="book">احجز موعدك</button>
+  <a href="#course" data-on="course"><i data-i="cap"></i><span data-t="nav.course">الدورة</span></a>
+  <a href="#visit"><i data-i="tel"></i><span data-t="tab.call">التواصل</span></a>
+</nav>
+
+<dialog id="book" aria-labelledby="bkTitle"></dialog>
+
+<noscript><div class="nojs"><h2>الأسعار والأرقام</h2><p>سجاد: حلاقة 15 ألف، 07839259013</p><p>علي حسين: حلاقة 10 ألف، 07814333858</p><p>علي محمد: حلاقة 10 ألف، 07801218795</p><p>احمد خالد: حلاقة 10 ألف، 07735124032</p><p>منتضر احمد: تنظيف بشرة 25 ألف، 07839259013</p></div></noscript>
+</body>
+</html>

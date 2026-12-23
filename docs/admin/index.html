@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لوحة CUP CUT</title>
+<meta name="claude:search" content="Preview of the CUP CUT salon admin panel (لوحة إدارة وحجوزات صالون) in Arabic, with sample customers. The owner sees the week, four numbers and the bookings of the day as a list or as a table of barbers and hours, confirms, moves or adds bookings, answers course requests, uploads a photo for each barber into the very card the website shows, and edits barbers, prices, hours and salon details. Changes stay in the browser tab. Black, white and grey, made for a phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" as="font" type="font/woff2" href="fonts/messiri-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/messiri-700.woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/admin.css">
+<script type="module" src="js/admin.js"></script>
+<script type="module" src="js/preview.js"></script>
+</head>
+<body class="wait">
+
+<section id="gate" hidden>
+  <div class="glass" aria-hidden="true"></div>
+  <form id="sign" novalidate>
+    <h1>لوحة الإدارة</h1>
+    <label for="gMail"><span>الإيميل</span><input id="gMail" name="email" type="email" autocomplete="username" dir="ltr" inputmode="email" enterkeyhint="next"></label>
+    <label for="gPass"><span>كلمة المرور</span><input id="gPass" name="password" type="password" autocomplete="current-password" dir="ltr" enterkeyhint="go"></label>
+    <p class="err" id="gErr" role="alert"></p>
+    <button class="b silver tap" type="submit" id="gGo"><span>دخول</span></button>
+  </form>
+</section>
+
+<div id="panel" hidden>
+  <header class="top">
+    <img class="mark" src="img/icon.svg" width="46" height="46" alt="CUP CUT">
+    <div><h1>لوحة الإدارة</h1><p id="live" role="status"></p><p id="date"></p></div>
+    <button type="button" class="key tap" id="again" aria-label="تحديث"><i data-i="again"></i></button>
+    <button type="button" class="key tap" id="out" aria-label="تسجيل خروج"><i data-i="out"></i></button>
+  </header>
+  <nav id="tabs" aria-label="الأقسام"><button type="button" data-tab="list" aria-current="page"><i data-i="list"></i><span>القائمة</span><b id="nDay" hidden></b></button><button type="button" data-tab="table"><i data-i="table"></i><span>الجدول</span></button><button type="button" data-tab="course"><i data-i="cap"></i><span>الدورة</span><b id="nCourse" hidden></b></button><button type="button" data-tab="pics"><i data-i="photo"></i><span>الصور</span></button><button type="button" data-tab="site"><i data-i="shop"></i><span>الموقع</span></button></nav>
+
+  <main>
+    <section id="t-day">
+      <div id="week"></div>
+      <dl id="sum"></dl>
+      <div class="tools">
+        <label class="find" for="find"><i data-i="find"></i><input id="find" type="search" placeholder="بحث بالاسم أو الموبايل" aria-label="بحث بالاسم أو الموبايل أو رقم الحجز" autocomplete="off" enterkeyhint="search"></label>
+        <button type="button" class="b silver tap" data-add aria-label="ضيف حجز"><i data-i="plus"></i>حجز</button>
+      </div>
+      <div id="list" aria-live="off"></div>
+    </section>
+
+    <section id="t-course" hidden><div id="clist"></div></section>
+
+    <section id="t-pics" hidden>
+      <div id="pics"></div>
+      <input type="file" accept="image/*" id="onePhoto" hidden><input type="file" accept="image/*" multiple id="manyPhotos" hidden>
+    </section>
+
+    <section id="t-site" hidden>
+      <nav id="subs" aria-label="شنو تريد تعدّل"><button type="button" class="tap" data-sub="team">الحلاقين</button><button type="button" class="tap" data-sub="svc">الخدمات</button><button type="button" class="tap" data-sub="hours">الدوام</button><button type="button" class="tap" data-sub="salon">الصالون</button></nav>
+      <div id="parts"></div>
+    </section>
+    <p id="demo" class="note" hidden>نسخة معاينة: الأسماء والحجوزات هنا تجربة، والتعديل يبقى بهاي الصفحة بس.</p>
+  </main>
+</div>
+
+<p id="hold"><span></span></p>
+<dialog id="sheet" aria-labelledby="shTitle"></dialog>
+<dialog id="fit" aria-labelledby="fitTitle"></dialog>
+<dialog id="ask" aria-labelledby="askText"></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">لوحة الإدارة تحتاج جافاسكربت حتى تشتغل.</p></noscript>
+</body>
+</html>

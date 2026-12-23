@@ -1,0 +1,127 @@
+/* The booking window (js/booking.js): a plate of dark steel that slides up from the bottom, made for one thumb. Bright steel = chosen, a fine edge = can be chosen, a line through it = gone. */
+#book { position: fixed; z-index: 50; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--white); overflow: hidden; overflow: clip }
+#book::backdrop { background: none }
+.dim { position: absolute; inset: 0; background: #0b0b0bcc }
+.sheet { position: absolute; inset: auto 0 0; height: min(100% - 14px, max(92 * var(--svh), 640px), 860px); display: flex; flex-direction: column; border-radius: 20px 20px 0 0; overflow: hidden; overflow: clip; background: linear-gradient(180deg, #333, #1d1d1d 24%, #121212 62%, #0b0b0b); box-shadow: inset 0 1px 0 #ffffff80, 0 -20px 40px -10px #0b0b0b }
+#book.keys .sheet { inset: var(--top, 0) 0 auto; height: var(--tall); border-radius: 0 }
+.grab { flex: none; width: 36px; height: 3px; margin: 9px auto 0; border-radius: 9px; background: #ffffff59 }
+.sheet header { display: flex; align-items: center; gap: 12px; padding: 4px 16px 2px; padding-inline-start: 20px } .sheet header > div { flex: 1 } .sheet header p { font-size: 13.5px; line-height: 1.5; color: var(--mist) } .sheet header p:empty { display: none }
+.sheet h2 { font-size: 20px; line-height: 1.6 } .sheet h2:focus { outline: none }
+
+/* ---------- every step leads to WhatsApp: its sign stands at the end of the way ---------- */
+.bars { display: flex; align-items: center; gap: 5px; padding: 6px 20px 0 } .bars i { flex: 1; height: 2px; background: #ffffff33; overflow: hidden } .bars i::before { content: ""; display: block; height: 100%; background: var(--white); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--out) } [dir=rtl] .bars i::before { transform-origin: 100% 50% } .bars i.on::before { transform: none }
+.bars b { display: grid; place-items: center; flex: none; width: 30px; height: 30px; margin-inline-start: 4px; border-radius: 9px; box-shadow: inset 0 0 0 1px #ffffff80 } .bars b .i { width: 19px; height: 19px } .bars b.on { background: var(--silver); color: var(--ink); box-shadow: none }
+.goal { padding: 4px 20px 6px; font-size: 13.5px; line-height: 1.6; color: var(--mist); text-align: end } .goal.solo { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 8px 16px 4px; padding: 9px 14px; border-radius: var(--rb); box-shadow: inset 0 0 0 1px #ffffff4d; color: var(--white); font-weight: 600; text-align: start } .goal .i { width: 20px; height: 20px }
+.flash { margin: 8px 16px 2px; padding: 9px 16px; border-radius: var(--rb); background: var(--silver); color: var(--ink); font-weight: 600; font-size: 14.5px; line-height: 1.7; text-align: center }
+
+.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; overflow: clip } /* clip: a frame that cannot be scrolled, not even by a browser that looks for a field */
+.step { position: absolute; inset: 0; padding: 12px 16px 22px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none } .step::-webkit-scrollbar { display: none }
+.in3 { max-width: 500px; margin: auto }
+.lead { text-align: center }
+
+/* ---------- things to choose ---------- */
+.pick { position: relative; border: 0; border-radius: 10px; color: var(--white); line-height: 1.55; background: linear-gradient(180deg, #ffffff21, #ffffff0f); box-shadow: inset 0 0 0 1px #ffffff33 }
+.pick[aria-pressed=true] { background: var(--silver); color: var(--ink); box-shadow: inset 0 1px 0 #fff }
+.pick[disabled] { background: none; box-shadow: inset 0 0 0 1px #ffffff1a; color: #d9d9d980; cursor: default }
+@media (hover: hover) { .pick:not([disabled], [aria-pressed=true]):hover { background: linear-gradient(180deg, #ffffff33, #ffffff1f) } }
+.picks { display: grid; gap: 10px }
+.picks .pick { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding-block: 8px; padding-inline: 8px 16px; border-radius: 13px; text-align: start }
+.pick .n { flex: 1 } .pick .n b { font-size: 17px } .pick .n small { font-size: 13.5px } .pick em { font-size: 15.5px }
+.dot { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #ffffff73 } .dot .i { width: 12px; height: 12px; opacity: 0; transition: opacity .15s }
+[aria-pressed=true] .dot { background: var(--ink); box-shadow: none; color: var(--white) } [aria-pressed=true] .dot .i { opacity: 1 }
+/* a small plate with the barber, or the tool that stands for him */
+.av { display: grid; grid-template: 100% / 100%; place-items: center; flex: none; width: 52px; height: 60px; border-radius: 8px; overflow: hidden; background: radial-gradient(90% 70% at 50% 34%, #7d7d7d, #6b6b6b 14%, #333 70%, #1a1a1a); color: var(--white); box-shadow: 0 0 0 1px #ffffff2b }
+.av img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40% } .av.photo img { object-position: 50% 22%; filter: grayscale(1) contrast(1.06) } .av .i { width: 26px; height: 26px }
+/* services: the price stands under the name, as on the page */
+.s-svc .picks { gap: 12px } .s-svc .picks .pick { display: grid; grid-template-columns: auto 1fr auto; align-content: center; gap: 0 14px; min-height: 104px } .s-svc .picks .av { grid-row: 1 / 3; width: 70px; height: 88px } .s-svc .pick .n { align-self: end } .s-svc .pick .n b { font-size: 19px } .s-svc .pick em { grid-area: 2 / 2; align-self: start; font-size: 16px } .s-svc .dot { grid-area: 1 / 3 / 3 / 4 }
+.fix { display: flex; align-items: center; gap: 13px; margin-bottom: 14px; padding: 7px; border-radius: 13px; box-shadow: inset 0 0 0 1px #ffffff33 } .fix > b { flex: 1 } .fix .av { width: 44px; height: 50px }
+.link { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--rb); background: none; font-weight: 600; font-size: 14.5px; text-decoration: underline; text-underline-offset: 6px }
+
+/* the day is one thing and the hour another: tall cards in a row, then small plates in a grid */
+.part + .part { margin-top: 6px; padding-top: 16px; border-top: 1px solid #ffffff26 }
+.part h3 { display: flex; align-items: center; gap: 9px; font-size: 16.5px } .part h3 .i { width: 21px; height: 21px }
+.days { --show: 4.4; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 32px) / var(--show)); gap: 8px; margin: -20px -16px -14px; padding: 30px 16px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none } .days::-webkit-scrollbar { display: none } :is(:lang(ckb), :lang(en)) .days { --show: 3.4 } :is(:lang(ckb), :lang(en)) .days b { font-size: 14.5px }
+.days .pick { min-height: 74px; padding: 6px 2px; scroll-snap-align: start } .days :is(b, small) { display: block } .days small { font-size: 13.5px; line-height: 1.6 } .days b { font-size: 16px }
+.hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px }
+.hours .pick { min-height: 48px; padding: 0; direction: inherit; white-space: nowrap }
+.say { margin: 1px 0 10px; font-size: 14px; color: var(--mist) } .shut .say { padding: 12px 16px; border-radius: var(--rb); background: #ffffff17; color: var(--white); font-weight: 600; text-align: center }
+.hours b { font-size: 16.5px } .hours small { font-size: 13px } .hours .taken { text-decoration: line-through; text-decoration-thickness: 1.5px } .shut .hours { opacity: .5 }
+.hours .wait { background: linear-gradient(100deg, #262626 30%, #4a4a4a 48%, #262626 66%) 0 0 / 300% 100%; color: transparent; text-decoration: none; animation: wait 1.3s linear infinite } @keyframes wait { from { background-position: 100% 0 } to { background-position: -50% 0 } }
+
+/* ---------- name and number ---------- */
+#book form { display: grid; gap: 14px } #book input, #book textarea { border-color: transparent; background: linear-gradient(#efefef, #fff 24%) }
+#book :is(input, textarea):focus { box-shadow: 0 0 0 2px #0b0b0b, 0 0 0 4px #ffffffd9 } #book .bad input { box-shadow: inset 0 0 0 2.5px var(--ink), 0 0 0 2.5px var(--white) }
+form .err { display: flex; align-items: center; margin: 6px 6px 0; color: var(--white) }
+
+/* ---------- the last look before WhatsApp ---------- */
+.must { margin: 2px 0 14px; border-radius: 14px; overflow: hidden; background: repeating-linear-gradient(180deg, #0b0b0b0a 0 1px, #fff0 1px 3px), linear-gradient(168deg, #fff, #e4e4e4 26%, #d9d9d9 60%, #c6c6c6); color: var(--ink); box-shadow: 0 20px 26px -16px var(--ink) }
+.must > p { display: flex; align-items: center; justify-content: center; gap: 11px; padding: 11px 14px } .must > p .i { width: 23px; height: 23px } .must > p :is(b, span) { text-wrap: balance }
+.must > p:first-child { padding: 14px 14px 12px; font-size: 18px; line-height: 1.6 } .must > p:first-child .i { width: 34px; height: 34px }
+.must > p:last-child { background: linear-gradient(180deg, #262626, #0b0b0b); color: var(--white); font-weight: 600; font-size: 14.5px; line-height: 1.65 }
+.must ol { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0 6px 14px; list-style: none; text-align: center } .must li { padding: 0 6px; font-weight: 600; font-size: 14.5px; line-height: 1.55 } .must li + li { border-inline-start: 1px solid #0b0b0b38 } .must li > span { display: flex; align-items: center; justify-content: center; gap: 7px; height: 38px } .must li .i { width: 28px; height: 28px } .must li b { font-size: 20px; line-height: 1 }
+.mk { display: inline-flex; align-items: center; gap: 6px } .mk .i { width: 17px; height: 17px }
+[dir=rtl] .i.send { transform: scaleX(-1) } /* WhatsApp's own arrow points the way of the writing */
+.step dl { padding: 4px 18px; border-radius: 14px; box-shadow: inset 0 0 0 1px #ffffff33 } .step dl div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0 } .step dl div + div { border-top: 1px solid #ffffff21 } .step dt { flex: none; color: var(--mist) } .step dd { font-weight: 600; text-align: end; overflow-wrap: anywhere }
+/* everything that was chosen at one glance: two in a row, each under its name */
+.step dl.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px } .step dl.two div { display: block; padding: 7px 0 8px } .step dl.two :is(dt, dd) { display: block; text-align: start; line-height: 1.6 } .step dl.two dt { font-size: 13px } .step dl.two div:nth-child(2) { border-top: 0 }
+
+.sheet footer { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; max-width: 532px; margin: 0 auto; padding: 10px 16px max(14px, env(safe-area-inset-bottom)) }
+.sheet footer::before { content: ""; position: absolute; z-index: -1; inset: -26px -50vw 0; background: linear-gradient(#0b0b0b00, #0b0b0b8c 13px, #0b0b0bf2 26px); pointer-events: none }
+.sheet footer .key { width: 50px; height: 54px } .sheet footer .key.gone { display: none } .flip { rotate: 180deg }
+.total { flex: 1; min-width: max-content; line-height: 1.45 } .total small { display: block; font-size: 13px; color: var(--mist) } .total b { font-size: 17px; white-space: nowrap }
+#bkGo { flex: 1.9; min-width: 148px; min-height: 54px; font-size: 16px } #bkGo .i { display: none; width: 25px; height: 25px } :lang(ckb) #bkGo, :lang(en) #bkGo { font-size: 15px }
+.hint { flex: 0 0 100%; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 26px; font-weight: 600; font-size: 14.5px; line-height: 1.6; text-align: center } .hint span { text-wrap: balance } .hint .i { width: 16px; height: 16px } .hint.press { font-size: 16px; gap: 9px } .hint.press .i { width: 18px; height: 18px }
+#bkGo.last { flex: 4; min-height: 62px; padding-inline: 14px; font-size: 17px; line-height: 1.4; white-space: normal } #bkGo.last:not(.busy) .i { display: block } :lang(ckb) #bkGo.last, :lang(en) #bkGo.last { font-size: 16px }
+.big { min-height: 60px; padding-inline: 14px; font-size: 17px; line-height: 1.4; white-space: normal } .big .i { width: 24px; height: 24px }
+/* the button that books it: a fine line of light runs out from it until it is pressed */
+#bkGo.last:not(.busy)::before, .end #bkWa.big::before, #bkYes::before { content: ""; position: absolute; z-index: -2; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1.5px #fff; animation: wave 2.4s var(--soft) infinite; pointer-events: none } @keyframes wave { from { transform: none; opacity: .9 } 70%, to { transform: scale(1.045, 1.3); opacity: 0 } }
+.press .i { animation: push 2.4s ease-in-out infinite } @keyframes push { 0%, 60%, to { translate: 0 0 } 30% { translate: 0 4px } }
+.sheet.over :is(.bars, .goal, footer), .sheet.over header > div, .sheet.fin header { display: none } .sheet.over header { position: absolute; z-index: 3; top: 12px; inset-inline-end: 0 }
+
+/* ---------- gone to WhatsApp: open it, press send there, say that it was sent ---------- */
+.s-wa, .s-ask, .s-done { display: grid } :is(.s-wa, .s-ask, .s-done) .in3 { width: 100% }
+.end { display: grid; justify-items: center; gap: 11px; padding: 12px 0; text-align: center } .end h2 { font-size: 23px; line-height: 1.55 } .end > p { max-width: 24em; color: var(--mist); text-wrap: balance } .end > .b { width: 100%; max-width: 340px } .end > .note { font-size: 13.5px }
+/* the sign of what is to be done: a line drawing in a ring of steel */
+.sign { position: relative; display: grid; place-items: center; width: 96px; height: 96px; margin-bottom: 6px; border-radius: 50%; background: linear-gradient(160deg, #3d3d3d, #141414 70%); box-shadow: inset 0 0 0 1.5px #d9d9d9, inset 0 0 0 6px #1a1a1a, inset 0 0 0 7px #ffffff33, 0 18px 24px -12px #0b0b0b } .sign .i { width: 46px; height: 46px }
+.sign.live::before, .sign.live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1px #ffffffb3; opacity: 0; animation: out 3s var(--soft) infinite } .sign.live::after { animation-delay: 1.5s } @keyframes out { from { transform: none; opacity: .9 } 80%, to { transform: scale(1.6); opacity: 0 } }
+.chip { padding: 3px 16px; border-radius: 8px; box-shadow: inset 0 0 0 1px #ffffff66; color: var(--white) !important; font-weight: 600; font-size: 14.5px }
+/* the line at the bottom of WhatsApp as it looks there, with the one key that must be pressed */
+.typed { display: flex; align-items: center; gap: 9px; width: 100%; max-width: 340px; margin: 6px 0 12px; padding: 8px; border-radius: 16px; background: #0b0b0b80; box-shadow: inset 0 0 0 1px #ffffff40; text-decoration: none } .typed > span { flex: 1; padding: 9px 14px; border-radius: 10px; background: var(--white); color: var(--ink); font-size: 14px; line-height: 1.6; text-align: start; overflow-wrap: anywhere }
+.typed > i { position: relative; display: grid; place-items: center; flex: none; width: 46px; height: 46px; margin-inline-end: 3px; border-radius: 50%; background: var(--silver); color: var(--ink) } .typed > i .i { width: 22px; height: 22px } .typed > i::before { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1.5px #fff; animation: ping 1.8s var(--soft) infinite } @keyframes ping { from { transform: none; opacity: 1 } 75%, to { transform: scale(1.45); opacity: 0 } }
+.tick { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--silver); color: var(--ink); box-shadow: 0 0 0 5px #1a1a1a, 0 0 0 6px #ffffff66 } .tick .i { width: 27px; height: 27px } html:not(.calm) .tick .i { animation: tick .6s .25s var(--out) backwards } @keyframes tick { from { opacity: 0; translate: 0 8px } }
+
+/* ---------- leaving before it went out by WhatsApp ---------- */
+.leave { position: absolute; z-index: 5; inset: 0; display: grid; align-items: end; padding: 14px 14px max(18px, env(safe-area-inset-bottom)); background: #0b0b0bd9; overflow: hidden auto }
+.leave > div { display: grid; justify-items: center; gap: 10px; width: 100%; max-width: 420px; margin: 0 auto; padding: 22px 16px 16px; border-radius: 18px; background: linear-gradient(#333, #171717); box-shadow: inset 0 0 0 1px #ffffff33, inset 0 1px 0 #ffffff80, 0 24px 40px var(--ink); text-align: center } .leave h2 { text-wrap: balance } .leave p { margin-bottom: 4px; color: var(--mist) } .leave .b { width: 100% } .leave .sign { width: 74px; height: 74px } .leave .sign .i { width: 36px; height: 36px }
+
+/* ---------- booked: a card of dark steel that turns under the finger ---------- */
+.tilt { transform: perspective(760px) rotateX(calc(var(--ty, 0) * -1deg)) rotateY(calc(var(--tx, 0) * 1deg)); transition: --tx .5s var(--out), --ty .5s var(--out); touch-action: pan-y }
+.ticket { position: relative; width: 100%; max-width: 340px; margin: 6px 0; border-radius: 14px; overflow: hidden; background: repeating-linear-gradient(180deg, #ffffff08 0 1px, #fff0 1px 3px), linear-gradient(148deg, #5a5a5a, #333 20%, #1a1a1a 52%, #0b0b0b 74%, #2b2b2b); box-shadow: inset 0 0 0 1px #ffffff40, inset 0 1px 0 #ffffffa6, 0 26px 28px -14px #0b0b0b }
+html:not(.calm) .ticket { animation: ticket .7s .1s var(--out) backwards } @keyframes ticket { from { opacity: 0; transform: perspective(760px) translateY(34px) } }
+.ticket .stub { padding: 19px 20px 15px; border-bottom: 1px solid #ffffff33 } .ticket .logo { display: block; width: 122px }
+.step .ticket dl { padding: 8px 20px 12px; border-radius: 0; box-shadow: none } .ticket dl div { padding: 7px 0 } .ticket dd { font-weight: 700 }
+.gleam { position: absolute; inset: 0; background: linear-gradient(105deg, #fff0 40%, #ffffff38 48%, #ffffff38 51%, #fff0 60%) 130% 0 / 260% 100% no-repeat; pointer-events: none } html:not(.calm) .gleam { animation: gleam 1.5s .9s var(--soft) both } @keyframes gleam { to { background-position: -40% 0 } }
+
+/* the certificate in the course window: the name appears on it while it is typed */
+#cert { width: min(100%, 290px, 36 * var(--svh)); min-width: 200px; margin: 14px auto 20px; padding: 8px; border-radius: 6px; background: linear-gradient(135deg, #5a5a5a, var(--ink) 18%, var(--ink) 78%, #5a5a5a); box-shadow: inset 0 0 0 1px #ffffff4d, 0 24px 26px -12px var(--ink) }
+.paper { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1.55; padding: 4%; background: radial-gradient(130% 130% at 25% 0, #fff 50%, #e9e9e9); color: var(--ink); text-align: center; font-size: 13px; line-height: 1.6; overflow: hidden }
+.paper::before { content: ""; position: absolute; inset: 6px; border: 3px double var(--ink) }
+.paper .logo { width: 74px; margin-bottom: 2px } .paper .word { font-size: 17px; font-weight: 700; line-height: 1.6 }
+.paper .who1 { max-width: 88%; padding-inline: 12px; border-bottom: 1px solid var(--steel); font-size: 16px; font-weight: 700; line-height: 1.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .paper .empty { color: var(--steel) }
+.keys #cert { display: none }
+
+@media (max-width: 345px) {
+  .step { padding-inline: 10px } .days { --show: 3.6; margin-inline: -10px; padding-inline: 10px; scroll-padding-inline: 10px } .hours { gap: 7px 5px } .must ol { padding-inline: 2px } .must li { padding-inline: 3px; font-size: 13.5px } :is(:lang(ckb), :lang(en)) .days b { font-size: 13px } .picks .pick { gap: 10px; padding-inline: 7px 11px } .av { width: 46px; height: 54px } .s-svc .picks .av { width: 60px; height: 80px } .pick em { font-size: 14px } .step dl { padding-inline: 13px } .step dl.two { column-gap: 12px }
+  .sheet footer { gap: 9px; padding-inline: 10px } #bkGo { min-width: 124px; padding-inline: 12px }
+}
+
+/* a short phone: the hours come first, what the marked buttons already say is left out */
+@media (max-height: 619px) { .hint:not(.press) { display: none } .goal { padding-bottom: 2px } .step { padding-top: 8px } .part + .part { padding-top: 10px } .days { margin-bottom: -18px } .days .pick { min-height: 64px } .say { margin-bottom: 7px } .hours .pick { min-height: 44px } .hours { gap: 7px 5px } }
+
+/* ---------- on a computer: a panel in the middle ---------- */
+@media (min-width: 700px) {
+  .sheet, #book.keys .sheet { inset: 0; margin: auto; width: 560px; height: min(100% - 40px, 760px); border-radius: 20px; box-shadow: inset 0 0 0 1px #ffffff33, inset 0 1px 0 #ffffff80, 0 40px 80px -20px var(--ink) }
+  .grab { display: none } .sheet header { padding: 18px 20px 4px; padding-inline-start: 28px } .bars { padding-inline: 28px } .step { padding-inline: 28px } .days, :is(:lang(ckb), :lang(en)) .days { grid-auto-flow: row; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-inline: 0; padding-inline: 0; overflow: visible } :is(:lang(ckb), :lang(en)) .days { grid-template-columns: repeat(4, minmax(0, 1fr)) } :is(:lang(ckb), :lang(en)) .days .pick { min-height: 62px } .days b { font-size: 15.5px } .leave { align-items: center } .sheet footer { max-width: none; padding: 12px 28px 22px } .flash { margin-inline: 28px }
+}
+/* a phone held sideways: the window takes the whole height */
+@media (max-height: 480px) and (min-aspect-ratio: 11/10) { .sheet, #book.keys .sheet { inset: 0; margin: 0 auto; height: 100%; border-radius: 0 } .sheet header { padding-top: 10px } .sheet footer { padding-block: 8px 10px } }

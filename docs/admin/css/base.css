@@ -1,0 +1,89 @@
+/* CUP CUT. Colours: #0B0B0B #1A1A1A #333333 #6B6B6B #D9D9D9 #FFFFFF and nothing else (greys between them only inside a shading).
+   Shared by the site and the admin panel: font, colours, buttons, fields, how a press feels. */
+@font-face { font-family: Messiri; src: url(../fonts/messiri-400.woff2) format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: Messiri; src: url(../fonts/messiri-600.woff2) format("woff2"); font-weight: 500 600; font-display: swap }
+@font-face { font-family: Messiri; src: url(../fonts/messiri-700.woff2) format("woff2"); font-weight: 700 800; font-display: swap }
+
+:root {
+  color-scheme: light;
+  --ink: #0B0B0B; --coal: #1A1A1A; --iron: #333; --steel: #6B6B6B; --mist: #D9D9D9; --white: #fff;
+  --out: cubic-bezier(.16, 1, .3, 1); --soft: cubic-bezier(.2, .8, .2, 1); /* everything glides, nothing bounces */
+  --font: Messiri, "Segoe UI", Tahoma, sans-serif;
+  --rb: 11px; --rc: 16px; /* corners: buttons and fields, cards */
+  --silver: repeating-linear-gradient(180deg, #0b0b0b09 0 1px, #fff0 1px 3px), linear-gradient(180deg, #fff, #ebebeb 38%, #d3d3d3); /* ground steel */
+  --smoke: linear-gradient(168deg, #4a4a4ad9, #262626e0 46%, #1a1a1aeb); /* smoked glass */
+  --line: inset 0 0 0 1px #ffffff29, inset 0 1px 0 #ffffff33;
+  --svh: 1vh; --lvh: 1vh;
+}
+@supports (height: 1svh) { :root { --svh: 1svh; --lvh: 1lvh } }
+
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+/* a press never marks anything: no blue on texts, pictures or buttons. Only what is typed in a field can be marked, in grey. */
+html, body, dialog { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+input, textarea { -webkit-user-select: text; user-select: text }
+::selection { background: var(--steel); color: var(--white) }
+img, svg, a { -webkit-user-drag: none }
+a, button, label, summary { touch-action: manipulation }
+
+body { margin: 0; font: 400 15px/1.7 var(--font); overflow-x: clip }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0 }
+ul { list-style: none }
+/* the letters of this font reach far up and down: every line gets the room they need, so nothing is ever cut */
+h1, h2, h3 { font-weight: 700; line-height: 1.55; text-wrap: balance }
+h2 { font-size: 20px }
+b, strong { font-weight: 700 }
+a { color: inherit }
+button, input, textarea, select { font: inherit; color: inherit }
+button { cursor: pointer }
+svg { display: block } .i { flex: none; width: 1.25em; height: 1.25em; fill: currentColor }
+[hidden] { display: none !important }
+:focus-visible { outline: 2.5px solid currentColor; outline-offset: 3px }
+bdi { unicode-bidi: isolate }
+.note { font-size: 13.5px; line-height: 1.7 }
+.jump { position: fixed; z-index: 90; inset-inline-start: 12px; top: -80px; padding: 10px 20px; border-radius: var(--rb); background: var(--white); color: var(--ink) }
+.jump:focus { top: 12px }
+[dir=ltr] .way { transform: scaleX(-1) } /* arrows are drawn for right-to-left */
+
+/* ---------- a press: the thing gives way under the finger, no more than a well made key does (js/touch.js gives --tx, --ty and .down) ---------- */
+.tap { transform: perspective(700px) rotateX(calc(var(--ty, 0) * -1deg)) rotateY(calc(var(--tx, 0) * 1deg)) scale(var(--ts, 1)); transition: transform .5s var(--out) }
+.tap.down { transition-duration: .1s; transition-timing-function: ease-out }
+
+/* ---------- buttons: plates of ground steel, or smoked glass with a fine edge ---------- */
+.b { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 2px 22px; border: 0; border-radius: var(--rb); font-weight: 700; font-size: 15px; line-height: 1.6; text-decoration: none; white-space: nowrap; cursor: pointer }
+.b.silver { background: var(--silver); color: var(--ink); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px #ffffff73, 0 12px 20px -12px var(--ink) }
+.b.silver::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: linear-gradient(105deg, #fff0 38%, #fff 47%, #fff 53%, #fff0 62%) 160% 0 / 260% 100% no-repeat }
+.b.dark { background: linear-gradient(180deg, #ffffff24, #ffffff0f); color: var(--white); box-shadow: inset 0 0 0 1px #ffffff40, inset 0 1px 0 #ffffff33 }
+.b.ink { background: linear-gradient(180deg, #333, #1a1a1a 40%, #0b0b0b); color: var(--white); box-shadow: inset 0 1px 0 #ffffff33, 0 12px 18px -12px #0b0b0b }
+.b.white { background: #ffffff8c; color: var(--ink); box-shadow: inset 0 0 0 1px #0b0b0b40 }
+.b.line { background: none; box-shadow: inset 0 0 0 1px currentColor }
+.b.small { min-height: 44px; padding: 2px 16px; font-size: 14.5px }
+.b[disabled] { cursor: default; opacity: .45 }
+.b.busy { pointer-events: none }
+.b.busy::before { content: ""; width: 17px; height: 17px; flex: none; border-radius: 50%; border: 2px solid #6b6b6b66; border-top-color: currentColor; animation: spin .8s linear infinite }
+@keyframes spin { to { rotate: 1turn } }
+@media (hover: hover) { .b.silver:hover::after { background-position: -60% 0; transition: background-position .7s var(--soft) } .b.dark:hover, .b.ink:hover { filter: brightness(1.18) } .b.line:hover { background: #0b0b0b14 } }
+.key { display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: var(--rb); background: #ffffff14; box-shadow: var(--line); color: var(--white) }
+.key .i { width: 20px; height: 20px } .key[disabled] { opacity: .35; pointer-events: none }
+
+/* ---------- a barber's card: the panel shows a new photo in exactly the card the site shows. --k: how far the card is turned away.
+   Until there is a photo a tool of the trade stands in it. Photos are shown in the greys of the house. ---------- */
+.n b { display: block; font-size: 16px } .n small { display: block; font-size: 13.5px } em { font-style: normal; font-weight: 700; white-space: nowrap }
+.plate { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: radial-gradient(86% 60% at 50% 33%, #7d7d7d, #6b6b6b 16%, #333 62%, #1a1a1a 92%, #0b0b0b) }
+.plate::after { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #ffffff38, inset 0 1px 0 #ffffff66 }
+.plate img { position: absolute; max-width: none; translate: calc(var(--k, 0) * 7%) 0 } .tool { top: 0; left: -2%; width: 104%; height: auto } .photo { top: 0; left: -6%; width: 112%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: grayscale(1) contrast(1.06) }
+.plate .n { position: absolute; z-index: 2; inset: auto 0 0; padding: 74px 16px 16px; color: var(--white); text-align: start; background: linear-gradient(#0b0b0b00, #0b0b0b8c 34%, #0b0b0be0 62%, #0b0b0bf2) } .plate .n > b { font-size: 21px; line-height: 1.6 } .plate .n small { display: flex; justify-content: space-between; gap: 12px; font-size: 14.5px; line-height: 1.8; color: var(--mist) } .plate .n small em { color: var(--white) } .plate .n .b { width: 100%; min-height: 46px; margin-top: 11px; font-size: 15px }
+.shine { position: absolute; z-index: 2; inset: -20% -60%; background: linear-gradient(105deg, #fff0 42%, #ffffff1f 47%, #ffffff1f 51%, #fff0 52%, #fff0 54%, #ffffff14 55%, #ffffff14 57%, #fff0 59%); transform: translateX(calc(var(--k, 0) * 46% + var(--tx, 0) * 1.6%)) }
+
+/* ---------- fields: tall lines, so no letter loses its top or its tail ---------- */
+label { display: block; font-weight: 600; font-size: 14.5px }
+label > span { display: block; margin-bottom: 4px }
+input, textarea { width: 100%; min-height: 54px; padding: 8px 18px; border: 1px solid #0b0b0b40; border-radius: var(--rb); background: var(--white); color: var(--ink); font-size: 16px; font-weight: 400; line-height: 2.1; box-shadow: inset 0 1px 3px #0b0b0b1f }
+textarea { display: block; min-height: 84px; line-height: 1.8; resize: none }
+input::placeholder, textarea::placeholder { color: var(--steel); opacity: 1 }
+input:focus, textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) }
+[dir=rtl] input[dir=ltr] { text-align: right }
+.bad input { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink), 0 0 0 5px #0b0b0b2e }
+.err { font-weight: 600; font-size: 14px } .err:empty { display: none }
+.under { -webkit-mask: linear-gradient(#0000, #000 var(--fade)); mask: linear-gradient(#0000, #000 var(--fade)) } /* a scrolled list (js/touch.js): its upper edge is soft */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important } .tap { transform: none } }

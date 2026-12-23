@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;background:#0b0b0b}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// The mirror as it hangs on the first screen, for devices without 3D (?px=), and the picture that goes with a link to the site (?w=&h=&r=). Drawn by the site's own room.js; see still.cjs.
+import { room } from '/site/js/3d/room.js'; import LOGO from '/site/js/3d/logo.js';
+const q = new URLSearchParams(location.search), W = +(q.get('w') || q.get('px')), H = +(q.get('h') || q.get('px')), c = document.getElementById('c'), r = +q.get('r') || W / (2.12 * 1.651); // #slot::before in site.css is 1.651 times as wide as the mirror's place
+try {
+  const V = room(c, LOGO, { preserveDrawingBuffer: true }); c.style.width = W + 'px'; c.style.height = H + 'px';
+  V.draw({ w: W, h: H, dpr: 1, mirror: { x: W / 2, y: H / 2, r }, far: 27, yaw: +q.get('yaw') || 0, pitch: +q.get('pitch') || 0, arc: 1.06, lit: 1, power: 1, near: true, sweep: -20, shift: [.32, -.42, .5], turn: [(+q.get('yaw') || 0) * -1.6, (+q.get('pitch') || 0) * 1.2], touch: [0, 0, 0], veil: [-9999, -9999, 1, 1], halos: [], lamps: [], waves: [], letters: V.letters.map(l => ({ x: l.x, y: l.y, z: .15, rx: 0, ry: 0, rz: 0, sx: 1, sy: 1, sz: 1, jaw: 0, stroke: 1, show: true })) });
+  document.title = 'ok ' + V.gl.getError();
+} catch (e) { document.title = 'x ' + e.message; }
+</script>

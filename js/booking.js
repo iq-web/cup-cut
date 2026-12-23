@@ -27,7 +27,7 @@ export function message(c, r) {
   const b = c.barbers.find(x => x.id === r.barber), s = c.services.find(x => x.id === r.service) || {}, row = (k, v) => v && `• ${k}: ${v}`;
   return (r.type === 'course'
     ? [`مرحبًا CUP CUT، أريد أسجّل بدورة الحلاقة${r.id ? '، رقم الطلب ' + r.id : ''}:`, '', row('الاسم', r.name), row('الموبايل', r.phone), '', 'السعر: ' + ar.money(c.course.price).full]
-    : [`مرحبًا CUP CUT، أريد أثبّت حجزي${r.id ? ' رقم ' + r.id : ''}:`, '', row('الخدمة', ar.tx(s.name)), row('الحلاق', b ? ar.tx(b.name) : 'أول حلاق فارغ'), row('اليوم', ar.dayName(r.day) + ' ' + ar.date(r.day)), row('الوقت', ar.hour(r.at).full), row('الاسم', r.name), row('الموبايل', r.phone), row('ملاحظة', r.note), '', 'السعر: ' + ar.money(r.total).full]
+    : [`مرحبًا CUP CUT، أريد أثبّت حجزي${r.id ? ' رقم ' + r.id : ''}:`, '', row('الخدمة', ar.tx(s.name)), row(ar.t(L.withKey(r.service)), b ? ar.tx(b.name) : 'أول حلاق فارغ'), row('اليوم', ar.dayName(r.day) + ' ' + ar.date(r.day)), row('الوقت', ar.hour(r.at).full), row('الاسم', r.name), row('الموبايل', r.phone), row('ملاحظة', r.note), '', 'السعر: ' + ar.money(r.total).full]
   ).filter(x => x === '' || x).join('\n');
 }
 
@@ -100,10 +100,10 @@ export function booking(app) {
     time: () => `<div class="part"><h3>${icon('day')}<span>${t('bk.day')}</span></h3><div class="days" role="group" aria-label="${t('bk.day')}">${days().map(x => `<button type="button" class="pick tap" data-day="${x.key}"><small>${esc(x.i === 0 ? t('bk.today') : x.i === 1 ? t('bk.tomorrow') : app.say.date(x.key))}</small><b>${esc(app.say.dayName(x.key))}</b></button>`).join('')}</div></div>
       <div class="part"><h3>${icon('time')}<span>${t('bk.hour')}</span></h3><p class="say" id="bkSay" role="status"></p>
       <div class="hours" role="group" aria-label="${t('bk.hour')}">${L.slots(app.c.hours).map(m => { const h = app.say.slot(m); return `<button type="button" class="pick tap" data-at="${m}" aria-label="${esc(app.say.hour(m).full)}"><b>${h.n}</b> <small>${h.p}</small></button>`; }).join('')}</div></div>`,
-    info: () => `<form id="bkForm" novalidate>${fields()}<label for="bkNote"><span>${t('bk.note')}</span><textarea id="bkNote" name="note" maxlength="300" rows="2" placeholder="${esc(t('bk.note.ph'))}">${esc(S.note)}</textarea></label></form>`,
+    info: () => `<form id="bkForm" novalidate>${fields()}<label for="bkNote"><span>${t('bk.note')}</span><textarea id="bkNote" name="note" maxlength="300" rows="2" placeholder="${esc(t('bk.note.' + (['cut', 'skin'].includes(S.s) ? S.s : 'any')))}">${esc(S.note)}</textarea></label></form>`,
     rev: () => `<div class="must"><p>${icon('wa')}<b>${t('bk.wa.t')}</b></p>
         <ol>${[['press', 1], ['wa', 2], ['send', 3]].map(([i, n]) => `<li><span><b>${n}</b>${icon(i, i)}</span>${t('bk.wa.' + n)}</li>`).join('')}</ol><p>${icon('warn')}<span>${t('bk.wa.4')}</span></p></div>`
-      + rows([[t('row.service'), what()], [t('row.barber'), who(S.who)], [t('row.day'), esc(dayText(S.day))], [t('row.time'), esc(app.say.hour(S.at).full)], [t('row.name'), esc(S.name.trim())], [t('row.phone'), `<bdi dir="ltr">${esc(L.showPhone(L.phone(S.phone)))}</bdi>`], ...(S.note.trim() ? [[t('row.note'), esc(S.note.trim())]] : []), [t('row.price'), esc(app.say.money(cost()).full)], [t('bk.state'), `<span class="mk">${icon('wait')}${t('bk.not')}</span>`]], 'two'),
+      + rows([[t('row.service'), what()], [t(L.withKey(S.s)), who(S.who)], [t('row.day'), esc(dayText(S.day))], [t('row.time'), esc(app.say.hour(S.at).full)], [t('row.name'), esc(S.name.trim())], [t('row.phone'), `<bdi dir="ltr">${esc(L.showPhone(L.phone(S.phone)))}</bdi>`], ...(S.note.trim() ? [[t('row.note'), esc(S.note.trim())]] : []), [t('row.price'), esc(app.say.money(cost()).full)], [t('bk.state'), `<span class="mk">${icon('wait')}${t('bk.not')}</span>`]], 'two'),
     join: () => `<p class="lead">${t('crs.info')}</p><div id="cert" class="tilt"><div class="paper">${mark}<p class="word">${t('cert.word')}</p><p class="who1" id="certName"></p><p>${t('cert.end')}</p></div></div><form id="bkForm" novalidate>${fields()}</form>`,
     // saved, and WhatsApp opens: the one thing left to do there is shown as it looks there
     wa: () => { const course = S.kind === 'course'; return `<div class="end">${sign('wa', true)}<p class="chip">${t('bk.left')}</p><h2 id="bkTitle" tabindex="-1">${t('bk.done')}</h2><p>${t(course ? (S.res.offline ? 'crs.off.sub' : 'crs.done.sub') : S.res.offline ? 'bk.off.sub' : 'bk.done.sub')}</p>
@@ -114,7 +114,7 @@ export function booking(app) {
     done: () => {
       const c = S.kind === 'course', off = !c && S.res.offline, r = [], day = c ? '' : dayText(S.day), hour = c ? '' : app.say.hour(S.at).full;
       if (S.res.id) r.push([t(c ? 'crs.code' : 'bk.code'), `<bdi dir="ltr">${esc(S.res.id)}</bdi>`]);
-      if (c) r.push([t('row.name'), esc(S.name.trim())]); else r.push([t('row.service'), what()], [t('row.barber'), who(S.res.barber || S.who)], [t('row.time'), `${esc(day)}<br>${esc(hour)}`]);
+      if (c) r.push([t('row.name'), esc(S.name.trim())]); else r.push([t('row.service'), what()], [t(L.withKey(S.s)), who(S.res.barber || S.who)], [t('row.time'), `${esc(day)}<br>${esc(hour)}`]);
       r.push([t('row.price'), esc(app.say.money(cost()).full)]); if (!c && !off) r.push([t('bk.state'), `<span class="mk">${icon('ok')}${t('bk.yes')}</span>`]);
       return `<div class="end"><span class="tick">${icon('ok')}</span><h2 id="bkTitle" tabindex="-1">${t(off ? 'bk.fin.off' : c ? 'crs.fin' : 'bk.fin')}</h2><p>${c ? t('crs.fin.sub') : off ? t('bk.fin.osub') : t('bk.fin.sub', { d: esc(day), t: esc(hour) })}</p>
         <div class="ticket tilt"><div class="stub">${mark}</div>${rows(r)}<span class="gleam"></span></div>
@@ -321,7 +321,7 @@ export function booking(app) {
     else if (D.act === 'free') { S.fix = S.who = null; draw(); }
     else if (D.act === 'next') next();
     else if (D.act === 'back') back();
-    else if (D.act === 'sent') { park(null); go('done'); }
+    else if (D.act === 'sent') { if (S.res.id) store.markWa(S.res.id); park(null); go('done'); } // said once more, in case the network was away the first time
     else if (D.act === 'send') { leave(false); send(); }
     else if (D.act === 'out') out();
     else if (D.act === 'close') quit();

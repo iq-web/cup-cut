@@ -139,7 +139,7 @@ const T = {
   // the owner changes something in the panel while a visitor is choosing or typing: always a clear message and a step that works
   async changed() {
     const { p, end, log } = await calmly(); await noWa(p); await p.waitForTimeout(400);
-    const panel = f => p.evaluate(async f => { const s = await import('/js/store.js'), c = structuredClone((await s.call('/rest/v1/cc_content?id=eq.1'))[0].data); new Function('c', f)(c); await s.call('/rest/v1/cc_content?id=eq.1', { method: 'PATCH', body: { data: c } }); }, f);
+    const panel = async f => { const c = await p.evaluate(async () => (await (await import('/js/store.js')).call('/rest/v1/cc_content?id=eq.1'))[0].data); new Function('c', f)(c); await p.evaluate(async c => { await (await import('/js/store.js')).call('/rest/v1/cc_content?id=eq.1', { method: 'PATCH', body: { data: c } }); }, c); };
     await go(p, '.svc[data-svc=cut]', 'bar'); await go(p, '[data-who=sajjad]', 'time'); await p.waitForTimeout(150); await p.click(FREE); await go(p, NEXT, 'info'); await fill(p); await go(p, NEXT, 'rev');
     await panel("c.barbers[0].pause = { t: 'manual' }"); await go(p, NEXT, 'bar'); want('barber paused while typing: the list of barbers, with the reason', (await flash(p)).includes('ما متوفر') && await p.$eval('[data-who=sajjad]', e => e.disabled), await flash(p));
     await go(p, '[data-who=ali-hussein]', 'time'); await p.waitForTimeout(150); await p.click(FREE); await go(p, NEXT, 'info'); want('name and number were kept', await p.$eval('#bkName', e => e.value) === 'سيف' && await p.$eval('#bkPhone', e => e.value) === '07701234567'); await go(p, NEXT, 'rev');

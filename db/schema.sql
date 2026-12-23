@@ -90,6 +90,31 @@ begin
 end $$;
 create trigger cc_bookings_guard before update of status, barber, day, at on public.cc_bookings for each row execute function cc_private.guard();
 
+-- ---------- against floods ----------
+-- Which request came from which connection, for eight days. The address itself is never kept, only a scrambled form of it.
+create table cc_private.asks (id text primary key, ip text, at timestamptz not null default now());
+create index cc_asks_ip_idx on cc_private.asks (ip, at);
+alter table cc_private.asks enable row level security;
+create table cc_private.salt (one boolean primary key default true check (one), v text not null default gen_random_uuid()::text);
+alter table cc_private.salt enable row level security;
+insert into cc_private.salt default values;
+
+-- The visitor's connection, scrambled. The address is the one Cloudflare saw, which a visitor cannot invent. An IPv6 line counts as one (/64).
+create function cc_private.line() returns text
+language plpgsql stable security definer set search_path = '' as $$
+declare a inet;
+begin
+  a := (nullif(current_setting('request.headers', true), '')::json ->> 'cf-connecting-ip')::inet;
+  if a is null then return null; end if;
+  if family(a) = 6 then a := network(set_masklen(a, 64)); end if;
+  return md5((select v from cc_private.salt) || a::text);
+exception when others then return null; end $$;
+
+-- What people type, without control signs, invisible signs and signs that turn the direction of the text around. Kurdish needs U+200C, so that one stays.
+create function cc_private.plain(t text) returns text
+language sql immutable set search_path = '' as
+$$ select regexp_replace(replace(t, chr(13), ''), '[\u0001-\u0009\u000b-\u001f\u007f-\u009f\u00ad\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff]', '', 'g') $$;
+
 -- ---------- what the site calls ----------
 -- hours already held this week; no customer details
 create function public.cc_week() returns table (day date, at smallint, mins smallint, barber text)
@@ -103,14 +128,14 @@ language plpgsql volatile security definer set search_path = '' as $$
 declare
   c jsonb; adm boolean := cc_private.is_admin();
   code text := p ->> 'id'; kind text := coalesce(p ->> 'type', 'booking');
-  nm text := btrim(coalesce(p ->> 'name', '')); ph text := nullif(p ->> 'phone', ''); nt text := nullif(btrim(coalesce(p ->> 'note', '')), '');
+  nm text := btrim(regexp_replace(cc_private.plain(left(coalesce(p ->> 'name', ''), 400)), '\s+', ' ', 'g')); ph text := nullif(p ->> 'phone', ''); nt text := nullif(btrim(cc_private.plain(left(coalesce(p ->> 'note', ''), 2000))), '');
   lg text := case when p ->> 'lang' in ('ar', 'ckb', 'en') then p ->> 'lang' else 'ar' end;
   svc text := p ->> 'service'; bar text := p ->> 'barber'; d date; m int; op int; cl int; st int; cost int; low int; b jsonb;
   today date := cc_private.today(); nowm int := extract(hour from now() at time zone 'Asia/Baghdad')::int * 60 + extract(minute from now() at time zone 'Asia/Baghdad')::int;
-  old public.cc_bookings;
+  old public.cc_bookings; net text;
 begin
   if code is null or code !~ '^CC-[A-Z0-9]{5,8}$' then raise exception 'bad_code'; end if;
-  if char_length(nm) not between 2 and 60 then raise exception 'bad_name'; end if;
+  if char_length(nm) not between 2 and 60 or char_length(translate(nm, chr(8204) || chr(8205) || ' ', '')) < 2 then raise exception 'bad_name'; end if;
   if (ph is null and not adm) or ph !~ '^07[0-9]{9}$' then raise exception 'bad_phone'; end if;
   if char_length(nt) > 300 then raise exception 'bad_note'; end if;
   if kind not in ('booking', 'course') then raise exception 'bad_type'; end if;
@@ -123,8 +148,19 @@ begin
     raise exception 'code_used';
   end if;
 
-  -- a script flooding the form must not fill the week: real days here are about 50 bookings
-  if not adm and (select count(*) from public.cc_bookings x where x.created_at > now() - interval '10 minutes' and x.status = 'new') >= 40 then raise exception 'too_busy'; end if;
+  -- Nobody can fill the week. Real days here are about 50 bookings; whoever is refused still gets the ready WhatsApp message from the site.
+  -- Visitors are counted one after the other, so many requests at the same moment do not slip through together. Cancelled ones count too.
+  if not adm then
+    perform pg_advisory_xact_lock(hashtext('cc:visitors'));
+    if (select count(*) from public.cc_bookings x where x.created_at > now() - interval '10 minutes') >= 40
+      or (select count(*) from public.cc_bookings x where x.created_at > now() - interval '1 day') >= 200 then raise exception 'too_busy'; end if;
+    net := cc_private.line();
+    -- one connection: many phones of one mobile company may share it, so a little more than one person needs
+    if net is not null and ((select count(*) from cc_private.asks a where a.ip = net and a.at > now() - interval '10 minutes') >= 8
+      or (select count(*) from cc_private.asks a where a.ip = net and a.at > now() - interval '1 day') >= 30
+      or (select count(*) from cc_private.asks a join public.cc_bookings x on x.id = a.id where a.ip = net and x.type = 'booking' and x.status = 'new' and x.day >= today and cc_private.holds(x.status, x.wa, x.created_at)) >= 15) then raise exception 'too_busy'; end if;
+    delete from cc_private.asks a where a.at < now() - interval '8 days';
+  end if;
 
   select data into c from public.cc_content where id = 1;
 
@@ -133,12 +169,13 @@ begin
     if not adm and (select count(*) from public.cc_bookings x where x.type = 'course' and x.phone = ph and x.created_at > now() - interval '1 day') >= 3 then raise exception 'too_many'; end if;
     cost := coalesce((c -> 'course' ->> 'price')::int, 0);
     insert into public.cc_bookings (id, type, name, phone, note, lang, total) values (code, 'course', nm, ph, nt, lg, cost);
+    if not adm then insert into cc_private.asks (id, ip) values (code, net) on conflict (id) do update set ip = excluded.ip, at = now(); end if;
     return jsonb_build_object('id', code, 'total', cost);
   end if;
 
   begin d := (p ->> 'day')::date; m := (p ->> 'at')::int; exception when others then raise exception 'bad_time'; end;
   op := coalesce((c -> 'hours' ->> 'open')::int, 720); cl := coalesce((c -> 'hours' ->> 'close')::int, 1440); st := greatest(10, coalesce((c -> 'hours' ->> 'step')::int, 60));
-  if d is null or m is null or m < op or m + st > cl or (m - op) % st <> 0 then raise exception 'bad_time'; end if;
+  if d is null or not isfinite(d) or m is null or m < op or m + st > cl or (m - op) % st <> 0 then raise exception 'bad_time'; end if;
   -- an admin may still write down the customer who is in the chair now
   if d > today + 6 or (d - today) * 1440 + m + (case when adm then st - 1 else 0 end) <= nowm then raise exception 'past'; end if;
   if exists (select 1 from jsonb_array_elements_text(coalesce(c -> 'hours' -> 'closed', '[]'::jsonb)) x where x::int = extract(dow from d)::int) then raise exception 'closed_day'; end if;
@@ -164,6 +201,7 @@ begin
 
   insert into public.cc_bookings (id, name, phone, note, lang, service, barber, day, at, mins, total, status, wa, wa_at)
   values (code, nm, ph, nt, lg, svc, bar, d, m, st, cost, case when adm then 'confirmed' else 'new' end, adm, case when adm then now() end);
+  if not adm then insert into cc_private.asks (id, ip) values (code, net) on conflict (id) do update set ip = excluded.ip, at = now(); end if;
   return jsonb_build_object('id', code, 'barber', bar, 'total', cost);
 end $$;
 

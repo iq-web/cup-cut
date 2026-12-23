@@ -38,7 +38,7 @@ const { boot, want } = require('./server.cjs');
     const m = json("select * from cc_bookings where name='ابو علي' order by created_at"); want('move: new hour booked, old one freed', m.length === 2 && m[0].status === 'cancelled' && m[1].status === 'confirmed' && m[1].barber === 'sajjad' && m[1].at === 1200 && m[1].total === 15000, JSON.stringify(m.map(x => [x.status, x.barber, x.at])));
     // table
     await p.click('[data-tab=table]'); want('table shows the names in their hour', (await p.$$eval('#list td .open', a => a.map(e => e.querySelector('b').textContent))).sort().join() === ['Dilan', 'ابو علي', 'كرار'].sort().join());
-    await p.click('[data-add][data-who="ahmed-khalid"][data-at="900"]'); want('an empty square opens the form on that barber and hour', (await p.getAttribute('[data-w=ahmed-khalid]', 'aria-pressed')) === 'true' && (await p.getAttribute('[data-h="900"]', 'aria-pressed')) === 'true');
+    await p.click('[data-add][data-who="ahmed-khalid"][data-at="1320"]'); want('an empty square opens the form on that barber and hour', (await p.getAttribute('[data-w=ahmed-khalid]', 'aria-pressed')) === 'true' && (await p.getAttribute('[data-h="1320"]', 'aria-pressed')) === 'true');
     await p.fill('#aName', 'سيف'); await p.click('#sheet [data-close]'); await p.waitForSelector('#ask[open]'); await p.click('#ask [data-n]'); want('typed text is not lost by a wrong tap', (await p.$eval('#aName', e => e.value)) === 'سيف'); await p.click('#sheet [data-close]'); await p.click('#ask [data-y]'); await p.waitForTimeout(150); want('and can be thrown away on purpose', !(await p.$('#sheet[open]')));
     // search
     await p.click('[data-tab=list]');

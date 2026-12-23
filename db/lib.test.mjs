@@ -26,7 +26,7 @@ assert.equal(ar.money(15000).full, '15 ألف د.ع'); assert.equal(ar.money(125
 assert.equal(ku.tx({ ar: 'س' }), 'س');
 // every text the page and the window ask for exists, and no text is left over
 import { readFileSync } from 'node:fs';
-const file = f => readFileSync(new URL('../site/' + f, import.meta.url), 'utf8'), src = file('js/app.js') + file('js/booking.js') + file('js/i18n.js').split('/** Everything language')[1] + file('index.html');
+const file = f => readFileSync(new URL('../site/' + f, import.meta.url), 'utf8'), src = file('js/app.js') + file('js/lib.js') + file('js/booking.js') + file('js/i18n.js').split('/** Everything language')[1] + file('index.html');
 const keys = [...file('js/i18n.js').split('ckb: {')[1].matchAll(/'([a-z][\w.]+)': /g)].map(m => m[1]), used = new Set([...src.matchAll(/['"]([a-z]+(?:\.[\w]+)+)['"]/g)].map(m => m[1]).concat(['book', 'skip', 'demo', 'days', 'unit', 'iqd']));
 assert.deepEqual([...used].filter(k => /^(doc|nav|book|hero|team|course|cert|gallery|visit|foot|bk|crs|err|row|lang|to)\./.test(k) && !keys.includes(k)), []);
 const made = [...src.matchAll(/'((?:[a-z]+\.)+)' \+/g)].map(m => m[1]); // like 'bk.wa.' + i

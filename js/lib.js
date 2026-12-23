@@ -48,6 +48,8 @@ export function tool(c, b) {
 }
 /** The picture of a service. The two the salon has were made for it, what it adds itself gets one of the others. */
 export const toolFor = (id, i = 0) => `img/${{ cut: 'clippers', skin: 'bottle' }[id] || ['razor', 'brush', 'shears', 'trimmer'][i % 4]}.webp`;
+/** Skin care is not done by "the barber": there the line says "with" somebody. */
+export const withKey = service => (service === 'skin' ? 'row.with' : 'row.barber');
 export const activeBarbers = c => c.barbers.filter(b => b.on !== false);
 export const activeServices = c => c.services.filter(s => s.on !== false && activeBarbers(c).some(b => priceOf(b, s.id) != null));
 export const pausedOn = (b, key) => {

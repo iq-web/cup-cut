@@ -92,6 +92,7 @@ node checks/photos.cjs                     # صور الحلاقين: اللي �
 node checks/panel-widths.cjs 360 720 1280
 node checks/server-visitor.cjs             # حجز حقيقي على سيرفر محلي
 node checks/server-panel1.cjs              # وكذلك panel2 a، panel2 b، panel3. الأول يشتغل قبل الخامسة عصرًا بتوقيت بغداد
+node checks/server-attack.cjs flood      # محاولات تخريب على السيرفر المحلي. وكذلك data و page
 ```
 
 نسخة المعاينة (بدون سيرفر): `node checks/preview.mjs مجلد-فارغ`، وفحصها `node checks/frame.cjs نفس-المجلد`.

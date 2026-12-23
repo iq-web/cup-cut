@@ -294,14 +294,14 @@ function courses() {
 /* ================= one booking ================= */
 /** Ready texts for the customer, in the language they booked in. */
 const SAY = {
-  ar: { ok: 'مرحبًا {n}، موعدك بصالون CUP CUT تأكّد.\n{d}، الساعة {h}\nالحلاق: {b}\nالسعر: {p}', no: 'مرحبًا {n}، نعتذر منك، ما نكدر نستقبلك {d} الساعة {h}. تكدر تختار وقت ثاني من الموقع.', course: 'مرحبًا {n}، وصلنا طلبك لدورة الحلاقة بصالون CUP CUT.' },
-  ckb: { ok: 'سڵاو {n}، نۆرەکەت لە سالۆنی CUP CUT پشتڕاست کرایەوە.\n{d}، کاتژمێر {h}\nسەرتاش: {b}\nنرخ: {p}', no: 'سڵاو {n}، داوای لێبوردن دەکەین، ناتوانین {d} کاتژمێر {h} پێشوازیت لێ بکەین. دەتوانیت کاتێکی تر لە ماڵپەڕەکە هەڵبژێریت.', course: 'سڵاو {n}، داواکارییەکەت بۆ خولی سەرتاشی لە سالۆنی CUP CUT گەیشت.' },
-  en: { ok: 'Hi {n}, your visit to CUP CUT is confirmed.\n{d}, {h}\nBarber: {b}\nPrice: {p}', no: 'Hi {n}, we are sorry, we cannot take your visit on {d} at {h}. You can pick another time on our site.', course: 'Hi {n}, we got your request for the barber course at CUP CUT.' }
+  ar: { ok: 'مرحبًا {n}، موعدك بصالون CUP CUT تأكّد.\n{d}، الساعة {h}\n{w}: {b}\nالسعر: {p}', no: 'مرحبًا {n}، نعتذر منك، ما نكدر نستقبلك {d} الساعة {h}. تكدر تختار وقت ثاني من الموقع.', course: 'مرحبًا {n}، وصلنا طلبك لدورة الحلاقة بصالون CUP CUT.' },
+  ckb: { ok: 'سڵاو {n}، نۆرەکەت لە سالۆنی CUP CUT پشتڕاست کرایەوە.\n{d}، کاتژمێر {h}\n{w}: {b}\nنرخ: {p}', no: 'سڵاو {n}، داوای لێبوردن دەکەین، ناتوانین {d} کاتژمێر {h} پێشوازیت لێ بکەین. دەتوانیت کاتێکی تر لە ماڵپەڕەکە هەڵبژێریت.', course: 'سڵاو {n}، داواکارییەکەت بۆ خولی سەرتاشی لە سالۆنی CUP CUT گەیشت.' },
+  en: { ok: 'Hi {n}, your visit to CUP CUT is confirmed.\n{d}, {h}\n{w}: {b}\nPrice: {p}', no: 'Hi {n}, we are sorry, we cannot take your visit on {d} at {h}. You can pick another time on our site.', course: 'Hi {n}, we got your request for the barber course at CUP CUT.' }
 };
 function toCustomer(r) {
   if (!r.phone) return '';
   const l = SAY[r.lang] ? r.lang : 'ar', k = speak(l), b = barber(r.barber), kind = r.type === 'course' ? 'course' : ['cancelled', 'noshow'].includes(r.status) ? 'no' : 'ok';
-  const v = r.type === 'course' ? { n: r.name } : { n: r.name, d: k.dayName(r.day) + ' ' + k.date(r.day), h: k.hour(r.at).full, b: b ? k.tx(b.name) : '', p: k.money(r.total).full };
+  const v = r.type === 'course' ? { n: r.name } : { n: r.name, d: k.dayName(r.day) + ' ' + k.date(r.day), h: k.hour(r.at).full, w: k.t(L.withKey(r.service)), b: b ? k.tx(b.name) : '', p: k.money(r.total).full };
   return L.waLink(r.phone, SAY[l][kind].replace(/\{(\w)\}/g, (m, x) => v[x] ?? ''));
 }
 const rowOf = id => S.rows.get(id) || S.course.find(r => r.id === id) || (S.found || []).find(r => r.id === id);
@@ -318,7 +318,7 @@ function openRow(id) {
   const isC = r.type === 'course', names = isC ? STEPS : STATES, p = [];
   if (r.status === 'new') p.push(['الواتساب', r.wa ? 'فتحه، شوف رسالته' : stale(r) ? (isC ? 'ما كمّل' : 'ما كمّل، وموعده انفتح لغيره') : 'بعده ما فتحه']);
   p.push(['الموبايل', r.phone ? `<bdi dir="ltr">${esc(L.showPhone(r.phone))}</bdi>` : 'ما مكتوب']);
-  if (!isC) p.push(['الخدمة', esc(serviceName(r.service))], ['الحلاق', esc(barberName(r.barber))], ['الموعد', when(r)]);
+  if (!isC) p.push(['الخدمة', esc(serviceName(r.service))], [ar.t(L.withKey(r.service)), esc(barberName(r.barber))], ['الموعد', when(r)]);
   p.push(['السعر', cash(r.total)], [isC ? 'وقت الطلب' : 'وقت الحجز', ago(r.created_at)]);
   if (r.lang !== 'ar') p.push(['لغته', { ckb: 'كوردي', en: 'إنكليزي' }[r.lang]]);
   const future = !isC && !L.isPast(r.day, r.at + r.mins - 1) && ['new', 'confirmed'].includes(r.status); // also while its hour is running: somebody is late
@@ -464,6 +464,8 @@ icons(); touch(); still('#sheet, #fit, .desk', '#sheet .body'); soft('#sheet .bo
 try { S.mode = localStorage.getItem('cc.mode') === 'table' ? 'table' : 'list'; } catch (e) { /* default */ }
 S.tab = S.mode;
 (async () => {
+  // inside somebody else's page the panel shows nothing, so nobody can be tricked into pressing its buttons
+  if (window.top !== window && !CONFIG.demo) { ses = null; $('#hold').hidden = false; document.body.className = 'wait stuck'; $('#hold').innerHTML = '<b>افتح اللوحة من رابطها مباشرة</b>'; return; }
   if (!ses) return gate();
   try { await enter(); } catch (e) {
     if (!ses) return;
